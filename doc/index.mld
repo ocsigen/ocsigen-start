@@ -193,8 +193,10 @@ it with yours is the simplest way to see what changed.
 {1 Library overview}
 
 We provide a tour of the Ocsigen Start library. Most modules have
-server- and client-side versions. (In the API documentation, there are
-links near the top of each module page for selecting the side.)
+server- and client-side versions, documented separately in the
+libraries [ocsigen-start.server] and [ocsigen-start.client]. The links
+below go to the server side. (On ocsigen.org, there are links near the
+top of each module page for selecting the side.)
 
 The template uses all these modules, and can thus act as a good
 starting guide. Look around!
