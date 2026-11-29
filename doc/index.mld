@@ -147,8 +147,9 @@ opam install --deps-only .
 ]}
 
 For details on creating the database and launching the application,
-refer to the template's
-{{:https://github.com/ocsigen/ocsigen-start/blob/master/template.distillery/README.md}README}.
+refer to the file [README.md] of the generated project (also online
+for the template of
+{{:https://github.com/ocsigen/ocsigen-start/blob/9.0.0/template.distillery/README.md}Ocsigen Start 9.0.0}).
 
 {1 Migrating from version 8}
 
