@@ -4,4 +4,4 @@
 ; they are dependencies or not. Those that depend on this package are in
 ; x-extra-doc-deps (opam template) rather than in depends, which would make a
 ; cycle.
-(packages eliom ocsigen-toolkit)
+(packages eliom ocsigen-toolkit ocsigen)

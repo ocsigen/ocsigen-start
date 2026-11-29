@@ -1,3 +1,6 @@
+# The manual links to the tutorial (package ocsigen), which depends on this one.
+x-extra-doc-deps: ["ocsigen"]
+
 # The default build without "@doc" {with-doc}: the server and client
 # libraries define the same modules, so dune's @doc fails with
 # "Multiple rules generated". The published docs are built by odoc_driver.
