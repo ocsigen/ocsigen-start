@@ -15,15 +15,12 @@ Connect_phone
 
 {!modules:
 Types
-Email
 }
 
 {2 Notifications}
 
 {!modules:
-Notif
 Msg
-Fcm_notif
 }
 
 {2 Web pages and services}
@@ -34,8 +31,6 @@ Services
 Handlers
 Icons
 Tips
-Uploader
-Request_cache
 }
 
 {2 Real-time}
