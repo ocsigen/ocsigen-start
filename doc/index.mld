@@ -17,9 +17,7 @@ Ocsigen Start is part of the {{:https://ocsigen.org}Ocsigen project}.
 If you want to test the demo application before installing Ocsigen Start,
 {b a live version is running {{:https://ocsigen.org/ocsigen-start/demo/}here}}.
 
-You can also download the mobile app
-{{:https://play.google.com/store/apps/details?id=com.osdemo.mobile}on Google Play store} (for Android)
-or download the
+You can also download the mobile app: the
 {{:https://ocsigen.org/ocsigen-start/latest/files/osdemo.apk}APK for Android}
 or the
 {{:https://ocsigen.org/ocsigen-start/latest/files/osdemo-ios.tgz}iOS version}
