@@ -20,24 +20,20 @@ If you want to test the demo application before installing Ocsigen Start,
 You can also download the mobile app
 {{:https://play.google.com/store/apps/details?id=com.osdemo.mobile}on Google Play store} (for Android)
 or download the
-{{:files/osdemo.apk}APK for Android}
+{{:https://ocsigen.org/ocsigen-start/latest/files/osdemo.apk}APK for Android}
 or the
-{{:files/osdemo-ios.tgz}iOS version} (to be installed using XCode).
+{{:https://ocsigen.org/ocsigen-start/latest/files/osdemo-ios.tgz}iOS version}
+(to be installed using XCode).
 
 {%wodoc:div class="screenshots"%}
-{{:files/screenshots/start1.png}
-{%wodoc:img src="files/screenshots/start1.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start2.png}
-{%wodoc:img src="files/screenshots/start2.png" alt="Ocsigen Start"%}}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start1.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start2.png}Ocsigen Start}
 {%wodoc:end%}
 
 {%wodoc:div class="screenshots"%}
-{{:files/screenshots/start-mobile-1.png}
-{%wodoc:img src="files/screenshots/start-mobile-1.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start-mobile-2.png}
-{%wodoc:img src="files/screenshots/start-mobile-2.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start-mobile-4.png}
-{%wodoc:img src="files/screenshots/start-mobile-4.png" alt="Ocsigen Start"%}}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-1.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-2.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-4.png}Ocsigen Start}
 {%wodoc:end%}
 
 
@@ -53,25 +49,17 @@ It includes a demo of many features from Eliom, Js_of_ocaml, Tyxml, Ocsigen Tool
   send information to other users, and more.
 
 {%wodoc:div class="screenshots"%}
-{{:files/screenshots/start3.png}
-{%wodoc:img src="files/screenshots/start3.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start4.png}
-{%wodoc:img src="files/screenshots/start4.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start5.png}
-{%wodoc:img src="files/screenshots/start5.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start6.png}
-{%wodoc:img src="files/screenshots/start6.png" alt="Ocsigen Start"%}}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start3.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start4.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start5.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start6.png}Ocsigen Start}
 {%wodoc:end%}
 
 {%wodoc:div class="screenshots"%}
-{{:files/screenshots/start-mobile-3.png}
-{%wodoc:img src="files/screenshots/start-mobile-3.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start-mobile-6.png}
-{%wodoc:img src="files/screenshots/start-mobile-6.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start-mobile-7.png}
-{%wodoc:img src="files/screenshots/start-mobile-7.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start-mobile-8.png}
-{%wodoc:img src="files/screenshots/start-mobile-8.png" alt="Ocsigen Start"%}}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-3.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-6.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-7.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-8.png}Ocsigen Start}
 {%wodoc:end%}
 
 
