@@ -73,7 +73,8 @@ val forgot_password_service :
   )
   Eliom.Service.t
 (** A POST service when the user forgot his password.
-    See {!Handlers.forgot_password_handler} for a default handler.
+    See [Handlers.forgot_password_handler] (server side) for a default
+    handler.
  *)
 
 val set_personal_data_service :
@@ -97,7 +98,8 @@ val set_personal_data_service :
   Eliom.Service.t
 (** A POST service to update the basic user data like first name, last name and
     password.
-    See {!Handlers.set_personal_data_handler'} for a default handler.
+    See [Handlers.set_personal_data_handler] (server side) for a default
+    handler.
  *)
 
 val sign_up_service :
@@ -173,8 +175,8 @@ val action_link_service :
   Eliom.Service.t
 (** A GET service for action link keys.
     See {!Handlers.action_link_handler} for a default handler and
-    {!Db.action_link_table} for more information about the action
-    process.
+    {!Types.Action_link_key.info} for the information attached to an
+    action link key.
  *)
 
 val set_password_service :
@@ -194,7 +196,8 @@ val set_password_service :
   Eliom.Service.t
 (** A POST service to update the password. An update password action is
     associated with the confirmation password.
-    See {!Handlers.set_password_handler'} for a default handler.
+    See [Handlers.set_password_handler] (server side) for a default
+    handler.
  *)
 
 val add_email_service :
@@ -230,7 +233,9 @@ val update_language_service :
   )
   Eliom.Service.t
 (** A POST service to update the language of the current user.
-     See {!Handlers.update_language_handler} for a default handler.
+     Ocsigen Start does not provide a handler for this service. The
+     application template defines one: [update_language_handler], in
+     module [<app>_handlers] of a generated application.
 *)
 
 val confirm_code_signup_service :

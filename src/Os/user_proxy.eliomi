@@ -29,7 +29,7 @@
 [%%server.start]
 
 val cache : (Types.User.id, Types.User.t) Eliom.Cscache.t
-(** Cache keeping userid and user information as a {!Types.user} type. *)
+(** Cache keeping userid and user information as a {!Types.User.t} type. *)
 
 val get_data_from_db : 'a -> Types.User.id -> Types.User.t Lwt.t
 (** [get_data_from_db myid_o userid] returns the user which has ID [userid].
