@@ -1,6 +1,6 @@
 # Ocsigen Start
 
-Ocsigen Start is a ready-to-use application skeleton for building client-server web and mobile applications with `Eliom` and `Ocsigen Toolkit`. It ships with user management, notifications, a database schema and many code examples, so you can focus on your own features from day one.
+Ocsigen Start is a ready-to-use application skeleton for building client-server web and mobile applications with [Eliom](./../../eliom/dev/index.md) and [Ocsigen Toolkit](./../../ocsigen-toolkit/dev/index.md). It ships with user management, notifications, a database schema and many code examples, so you can focus on your own features from day one.
 
 Use it to learn Ocsigen or to quickly create your own Minimum Viable Product. The application is cross-platform: it works as a Web app or as a mobile app for iOS or Android (via [Cordova](https://cordova.apache.org/)).
 
@@ -10,19 +10,29 @@ Ocsigen Start is part of the [Ocsigen project](https://ocsigen.org).
 
 If you want to test the demo application before installing Ocsigen Start, **a live version is running [here](https://ocsigen.org/ocsigen-start/demo/)**.
 
-You can also download the mobile app [on Google Play store](https://play.google.com/store/apps/details?id=com.osdemo.mobile) (for Android) or download the [APK for Android](files/osdemo.apk) or the [iOS version](files/osdemo-ios.tgz) (to be installed using XCode).
+You can also download the mobile app: the [APK for Android](https://ocsigen.org/ocsigen-start/latest/files/osdemo.apk) or the [iOS version](https://ocsigen.org/ocsigen-start/latest/files/osdemo-ios.tgz) (to be installed using XCode).
 
- [![Ocsigen Start](files/screenshots/start1.png)](files/screenshots/start1.png) [![Ocsigen Start](files/screenshots/start2.png)](files/screenshots/start2.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start1.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start2.png)
 
- [![Ocsigen Start](files/screenshots/start-mobile-1.png)](files/screenshots/start-mobile-1.png) [![Ocsigen Start](files/screenshots/start-mobile-2.png)](files/screenshots/start-mobile-2.png) [![Ocsigen Start](files/screenshots/start-mobile-4.png)](files/screenshots/start-mobile-4.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-1.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-2.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-4.png)
 
 Ocsigen Start is composed of two main parts:
 
 - The generated code which gives a default behaviour to your application. Adapt it to your needs and remove the parts you don't need. Feel free to redistribute it as you wish.<br/> It includes a demo of many features from Eliom, Js\_of\_ocaml, Tyxml, Ocsigen Toolkit. Use it to learn quickly the main principles of multi-tier programming.
 - A library with user management (authentication, registration of new users with activation links sent by email, recovery of lost passwords, a page to update settings, etc.), tips for new users, notifications to send information to other users, and more.
- [![Ocsigen Start](files/screenshots/start3.png)](files/screenshots/start3.png) [![Ocsigen Start](files/screenshots/start4.png)](files/screenshots/start4.png) [![Ocsigen Start](files/screenshots/start5.png)](files/screenshots/start5.png) [![Ocsigen Start](files/screenshots/start6.png)](files/screenshots/start6.png)
 
- [![Ocsigen Start](files/screenshots/start-mobile-3.png)](files/screenshots/start-mobile-3.png) [![Ocsigen Start](files/screenshots/start-mobile-6.png)](files/screenshots/start-mobile-6.png) [![Ocsigen Start](files/screenshots/start-mobile-7.png)](files/screenshots/start-mobile-7.png) [![Ocsigen Start](files/screenshots/start-mobile-8.png)](files/screenshots/start-mobile-8.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start3.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start4.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start5.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start6.png)
+
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-3.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-6.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-7.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-8.png)
 
 ## Getting started
 
@@ -70,7 +80,7 @@ Then install the opam packages that the generated project depends on, from its d
 ```shell
 opam install --deps-only .
 ```
-For details on creating the database and launching the application, refer to the template's [README](https://github.com/ocsigen/ocsigen-start/blob/master/template.distillery/README.md).
+For details on creating the database and launching the application, refer to the file `README.md` of the generated project (also online for the template of [Ocsigen Start 9\.0.0](https://github.com/ocsigen/ocsigen-start/blob/9.0.0/template.distillery/README.md)).
 
 ## Migrating from version 8
 
@@ -88,7 +98,7 @@ The dune rules of the template are now generated by [ocsigen-dune-rules](https:/
 
 ## Library overview
 
-We provide a tour of the Ocsigen Start library. Most modules have server- and client-side versions. (In the API documentation, there are links near the top of each module page for selecting the side.)
+We provide a tour of the Ocsigen Start library. Most modules have server- and client-side versions, documented separately in the libraries `ocsigen-start.server` and `ocsigen-start.client`. The links below go to the server side. (On ocsigen.org, there are links near the top of each module page for selecting the side.)
 
 The template uses all these modules, and can thus act as a good starting guide. Look around\!
 
@@ -119,8 +129,8 @@ Various modules for producing icons, messages, custom pages, tips, connection fo
 
 ### Services, handlers, sessions
 
-- [`Os.Services`](./ocsigen-start.server/Os-Services.md): Eliom services pre-defined by Ocsigen Start. These produce the default user interface of the template. See `the Eliom manual page on services` for a general introduction to Eliom services.
-- [`Os.Handlers`](./ocsigen-start.server/Os-Handlers.md): The handlers (functions) that implement the services in [`Os.Services`](./ocsigen-start.server/Os-Services.md). `The Eliom manual page on service handlers` explains how to implement handlers.
+- [`Os.Services`](./ocsigen-start.server/Os-Services.md): Eliom services pre-defined by Ocsigen Start. These produce the default user interface of the template. See [the Eliom manual page on services](./../../eliom/dev/server/services/types.md) for a general introduction to Eliom services.
+- [`Os.Handlers`](./ocsigen-start.server/Os-Handlers.md): The handlers (functions) that implement the services in [`Os.Services`](./ocsigen-start.server/Os-Services.md). [The Eliom manual page on service handlers](./../../eliom/dev/server/services/handlers.md) explains how to implement handlers.
 - [`Os.Session`](./ocsigen-start.server/Os-Session.md): manage user sessions, e.g., execute actions when users connect or disconnect.
 
 ### Other utilities

@@ -42,6 +42,7 @@
     <p data-wodoc-page="ocsigenserver"><a href="/ocsigenserver/">Server</a></p>
     <p data-wodoc-page="lwt"><a href="/lwt/">Lwt</a></p>
     <p data-wodoc-page="tyxml"><a href="/tyxml/">Tyxml</a></p>
+    <p data-wodoc-page="ocsigen-toolkit"><a href="/ocsigen-toolkit/">Toolkit</a></p>
     <p data-wodoc-page="ocsigen-start" class="current"><a href="/ocsigen-start/">Start</a></p>
   </div>
 
@@ -242,14 +243,14 @@
   <span><span>(<span><span><a href="../../Types/User/index.html#type-id">Types.User.id</a> option</span> <span class="arrow">&#45;&gt;</span></span> <span><span class="type-var">'a</span> <span class="arrow">&#45;&gt;</span></span> <span><span class="type-var">'b</span> <span class="arrow">&#45;&gt;</span></span> <span><span class="type-var">'c</span> <a href="../../../../../../lwt/dev/lwt/Lwt/index.html#type-t">Lwt.t</a></span>)</span> <span class="arrow">&#45;&gt;</span></span>
   <span><span class="type-var">'a</span> <span class="arrow">&#45;&gt;</span></span>
   <span><span class="type-var">'b</span> <span class="arrow">&#45;&gt;</span></span>
-  <span><span class="type-var">'c</span> <a href="../../../../../../lwt/dev/lwt/Lwt/index.html#type-t">Lwt.t</a></span></span></code></div><div class="spec-doc"><p>Same as <a href="#val-connected_fun"><code>connected_fun</code></a> but instead of failing in case the user is not connected, the function given as parameter takes an <code>Types.User.id option</code> for user id.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-connected_rpc"><code><span><span class="keyword">val</span> connected_rpc : 
+  <span><span class="type-var">'c</span> <a href="../../../../../../lwt/dev/lwt/Lwt/index.html#type-t">Lwt.t</a></span></span></code></div><div class="spec-doc"><p>Same as <a href="../index.html#val-connected_fun"><code>Session.connected_fun</code></a> but instead of failing in case the user is not connected, the function given as parameter takes an <code>Types.User.id option</code> for user id. For <code>force_unconnected</code>, see <a href="../index.html#val-connected_wrapper"><code>connected_wrapper</code></a>.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-connected_rpc"><code><span><span class="keyword">val</span> connected_rpc : 
   <span><span class="optlabel">?allow</span>:<span><a href="../../Types/Group/index.html#type-t">Types.Group.t</a> list</span> <span class="arrow">&#45;&gt;</span></span>
   <span><span class="optlabel">?deny</span>:<span><a href="../../Types/Group/index.html#type-t">Types.Group.t</a> list</span> <span class="arrow">&#45;&gt;</span></span>
   <span><span class="optlabel">?deny_fun</span>:<span>(<span><span><a href="../../Types/User/index.html#type-id">Types.User.id</a> option</span> <span class="arrow">&#45;&gt;</span></span> <span><span class="type-var">'b</span> <a href="../../../../../../lwt/dev/lwt/Lwt/index.html#type-t">Lwt.t</a></span>)</span> <span class="arrow">&#45;&gt;</span></span>
   <span><span class="optlabel">?force_unconnected</span>:bool <span class="arrow">&#45;&gt;</span></span>
   <span><span>(<span><span><a href="../../Types/User/index.html#type-id">Types.User.id</a> option</span> <span class="arrow">&#45;&gt;</span></span> <span><span class="type-var">'a</span> <span class="arrow">&#45;&gt;</span></span> <span><span class="type-var">'b</span> <a href="../../../../../../lwt/dev/lwt/Lwt/index.html#type-t">Lwt.t</a></span>)</span> <span class="arrow">&#45;&gt;</span></span>
   <span><span class="type-var">'a</span> <span class="arrow">&#45;&gt;</span></span>
-  <span><span class="type-var">'b</span> <a href="../../../../../../lwt/dev/lwt/Lwt/index.html#type-t">Lwt.t</a></span></span></code></div><div class="spec-doc"><p>Same as <a href="#val-connected_rpc"><code>connected_rpc</code></a> but instead of failing in case the user is not connected, the function given as parameter takes an <code>Types.User.id option</code> for user id.</p></div></div></div>
+  <span><span class="type-var">'b</span> <a href="../../../../../../lwt/dev/lwt/Lwt/index.html#type-t">Lwt.t</a></span></span></code></div><div class="spec-doc"><p>Same as <a href="../index.html#val-connected_rpc"><code>Session.connected_rpc</code></a> but instead of failing in case the user is not connected, the function given as parameter takes an <code>Types.User.id option</code> for user id. For <code>force_unconnected</code>, see <a href="../index.html#val-connected_wrapper"><code>connected_wrapper</code></a>.</p></div></div></div>
       </article>
     </div>
   </div>

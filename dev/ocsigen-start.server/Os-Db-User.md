@@ -109,7 +109,7 @@ val update_language : userid:Types.User.id -> language:string -> unit Lwt.t
 ```ocaml
 val verify_password : email:string -> password:string -> Types.User.id Lwt.t
 ```
-`verify_password ~email ~password` returns the userid if user with email `email` is registered with the password `password`. If `password` the password is wrong, it fails with exception [`Wrong_password`](./Os-Db.md#exception-Wrong_password). If user exists but account is not validated, it fails with exception [`Account_not_activated`](./Os-Db.md#exception-Account_not_activated). If user has no password, it fails with exception [`Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Empty_password`](./Os-Db.md#exception-Empty_password).
+`verify_password ~email ~password` returns the userid if user with email `email` is registered with the password `password`. If the password is wrong, it fails with exception [`Wrong_password`](./Os-Db.md#exception-Wrong_password). If user exists but account is not validated, it fails with exception [`Account_not_activated`](./Os-Db.md#exception-Account_not_activated). If user has no password, it fails with exception [`Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Empty_password`](./Os-Db.md#exception-Empty_password).
 
 ```ocaml
 val verify_password_phone : 
@@ -117,7 +117,7 @@ val verify_password_phone :
   password:string ->
   Types.User.id Lwt.t
 ```
-`verify_password_phone ~number ~password` returns the userid if user who owns `number` and whose password is `password`. If `password` the password is wrong, it fails with exception [`Wrong_password`](./Os-Db.md#exception-Wrong_password). If user has no password, it fails with exception [`Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Empty_password`](./Os-Db.md#exception-Empty_password).
+`verify_password_phone ~number ~password` returns the userid if user who owns `number` and whose password is `password`. If the password is wrong, it fails with exception [`Wrong_password`](./Os-Db.md#exception-Wrong_password). If user has no password, it fails with exception [`Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Empty_password`](./Os-Db.md#exception-Empty_password).
 
 ```ocaml
 val user_of_userid : 

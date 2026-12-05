@@ -83,4 +83,4 @@ Retrieve the full name of user (which is the concatenation of the first name and
 ```ocaml
 val is_complete : Types.User.t -> bool
 ```
-`is_complete user` returns `true` if the first name and the last name of `Types.user` have been completed yet.
+`is_complete user` returns `true` if the first name and the last name of `user` have been filled in.

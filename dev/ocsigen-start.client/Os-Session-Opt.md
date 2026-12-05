@@ -11,7 +11,7 @@ val connected_fun :
   'b ->
   'c Lwt.t
 ```
-Same as [`connected_fun`](./#val-connected_fun) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id.
+Same as [`Session.connected_fun`](./Os-Session.md#val-connected_fun) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id. For `force_unconnected`, see [`connected_wrapper`](./Os-Session.md#val-connected_wrapper).
 
 ```ocaml
 val connected_rpc : 
@@ -23,4 +23,4 @@ val connected_rpc :
   'a ->
   'b Lwt.t
 ```
-Same as [`connected_rpc`](./#val-connected_rpc) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id.
+Same as [`Session.connected_rpc`](./Os-Session.md#val-connected_rpc) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id. For `force_unconnected`, see [`connected_wrapper`](./Os-Session.md#val-connected_wrapper).

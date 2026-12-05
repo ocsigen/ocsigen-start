@@ -28,7 +28,7 @@ Instead of exception, the module `Opt` returns an option.
 ```ocaml
 val remove_email_from_user : string -> unit Lwt.t
 ```
-`remove_email_from_user email` removes the email `email` of the current user. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected). If `email` is the main email of the current user, it fails with [`Db.Main_email_removal_attempt`](./Os-Db.md#exception-Main_email_removal_attempt).
+`remove_email_from_user email` removes the email `email` of the current user. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected). If `email` is the main email of the current user, it fails with `Db.Main_email_removal_attempt`. Called from the client, both failures reach the caller as `Eliom.Client_value.Exception_on_server`.
 
 ```ocaml
 val update_main_email : string -> unit Lwt.t

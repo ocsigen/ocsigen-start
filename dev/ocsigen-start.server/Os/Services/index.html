@@ -42,6 +42,7 @@
     <p data-wodoc-page="ocsigenserver"><a href="/ocsigenserver/">Server</a></p>
     <p data-wodoc-page="lwt"><a href="/lwt/">Lwt</a></p>
     <p data-wodoc-page="tyxml"><a href="/tyxml/">Tyxml</a></p>
+    <p data-wodoc-page="ocsigen-toolkit"><a href="/ocsigen-toolkit/">Toolkit</a></p>
     <p data-wodoc-page="ocsigen-start" class="current"><a href="/ocsigen-start/">Start</a></p>
   </div>
 
@@ -270,7 +271,7 @@
     unit,
     <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.server/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>,
     <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-non_ocaml">Eliom.Service.non_ocaml</a>)</span>
-    <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service when the user forgot his password. See <a href="../Handlers/index.html#val-forgot_password_handler"><code>Handlers.forgot_password_handler</code></a> for a default handler.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-set_personal_data_service"><code><span><span class="keyword">val</span> set_personal_data_service : 
+    <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service when the user forgot his password. See <code>Handlers.forgot_password_handler</code> (server side) for a default handler.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-set_personal_data_service"><code><span><span class="keyword">val</span> set_personal_data_service : 
   <span><span>(unit,
     <span>(string * string)</span> * <span>(string * string)</span>,
     <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-post">Eliom.Service.post</a>,
@@ -285,7 +286,7 @@
     * <span>(<span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.server/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>
        * <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.server/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>)</span>,
     <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-non_ocaml">Eliom.Service.non_ocaml</a>)</span>
-    <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service to update the basic user data like first name, last name and password. See <code>Handlers.set_personal_data_handler'</code> for a default handler.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-sign_up_service"><code><span><span class="keyword">val</span> sign_up_service : 
+    <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service to update the basic user data like first name, last name and password. See <code>Handlers.set_personal_data_handler</code> (server side) for a default handler.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-sign_up_service"><code><span><span class="keyword">val</span> sign_up_service : 
   <span><span>(unit,
     string,
     <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-post">Eliom.Service.post</a>,
@@ -335,7 +336,7 @@
     <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.server/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>,
     unit,
     <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-non_ocaml">Eliom.Service.non_ocaml</a>)</span>
-    <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A GET service for action link keys. See <a href="../Handlers/index.html#val-action_link_handler"><code>Handlers.action_link_handler</code></a> for a default handler and <code>Db.action_link_table</code> for more information about the action process.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-set_password_service"><code><span><span class="keyword">val</span> set_password_service : 
+    <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A GET service for action link keys. See <a href="../Handlers/index.html#val-action_link_handler"><code>Handlers.action_link_handler</code></a> for a default handler and <a href="../Types/Action_link_key/index.html#type-info"><code>Types.Action_link_key.info</code></a> for the information attached to an action link key.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-set_password_service"><code><span><span class="keyword">val</span> set_password_service : 
   <span><span>(unit,
     string * string,
     <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-post">Eliom.Service.post</a>,
@@ -348,7 +349,7 @@
     <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.server/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>
     * <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.server/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>,
     <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-non_ocaml">Eliom.Service.non_ocaml</a>)</span>
-    <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service to update the password. An update password action is associated with the confirmation password. See <code>Handlers.set_password_handler'</code> for a default handler.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-add_email_service"><code><span><span class="keyword">val</span> add_email_service : 
+    <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service to update the password. An update password action is associated with the confirmation password. See <code>Handlers.set_password_handler</code> (server side) for a default handler.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-add_email_service"><code><span><span class="keyword">val</span> add_email_service : 
   <span><span>(unit,
     string,
     <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-post">Eliom.Service.post</a>,
@@ -372,7 +373,7 @@
     unit,
     <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.server/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>,
     <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-non_ocaml">Eliom.Service.non_ocaml</a>)</span>
-    <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service to update the language of the current user. See <code>Handlers.update_language_handler</code> for a default handler.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-confirm_code_signup_service"><code><span><span class="keyword">val</span> confirm_code_signup_service : 
+    <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service to update the language of the current user. Ocsigen Start does not provide a handler for this service. The application template defines one: <code>update_language_handler</code>, in module <code>&lt;app&gt;_handlers</code> of a generated application.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-confirm_code_signup_service"><code><span><span class="keyword">val</span> confirm_code_signup_service : 
   <span><span>(unit,
     string * <span>(string * <span>(string * string)</span>)</span>,
     <a href="../../../../../eliom/dev/eliom.server/Eliom/Service/index.html#type-post">Eliom.Service.post</a>,

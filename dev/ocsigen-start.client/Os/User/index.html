@@ -42,6 +42,7 @@
     <p data-wodoc-page="ocsigenserver"><a href="/ocsigenserver/">Server</a></p>
     <p data-wodoc-page="lwt"><a href="/lwt/">Lwt</a></p>
     <p data-wodoc-page="tyxml"><a href="/tyxml/">Tyxml</a></p>
+    <p data-wodoc-page="ocsigen-toolkit"><a href="/ocsigen-toolkit/">Toolkit</a></p>
     <p data-wodoc-page="ocsigen-start" class="current"><a href="/ocsigen-start/">Start</a></p>
   </div>
 
@@ -117,13 +118,10 @@
 <h4>Persistence</h4>
 <ul class="api-section">
 <li data-wodoc-page="Types"><a href="../../../ocsigen-start.client/Os/Types/index.html">Types</a></li>
-<li data-wodoc-page="Email"><a href="../../../ocsigen-start.client/Os/Email/index.html">Email</a></li>
 </ul>
 <h4>Notifications</h4>
 <ul class="api-section">
-<li data-wodoc-page="Notif"><a href="../../../ocsigen-start.client/Os/Notif/index.html">Notif</a></li>
 <li data-wodoc-page="Msg"><a href="../../../ocsigen-start.client/Os/Msg/index.html">Msg</a></li>
-<li data-wodoc-page="Fcm_notif"><a href="../../../ocsigen-start.client/Os/Fcm_notif/index.html">Fcm_notif</a></li>
 </ul>
 <h4>Web pages and services</h4>
 <ul class="api-section">
@@ -132,8 +130,6 @@
 <li data-wodoc-page="Handlers"><a href="../../../ocsigen-start.client/Os/Handlers/index.html">Handlers</a></li>
 <li data-wodoc-page="Icons"><a href="../../../ocsigen-start.client/Os/Icons/index.html">Icons</a></li>
 <li data-wodoc-page="Tips"><a href="../../../ocsigen-start.client/Os/Tips/index.html">Tips</a></li>
-<li data-wodoc-page="Uploader"><a href="../../../ocsigen-start.client/Os/Uploader/index.html">Uploader</a></li>
-<li data-wodoc-page="Request_cache"><a href="../../../ocsigen-start.client/Os/Request_cache/index.html">Request_cache</a></li>
 </ul>
 <h4>Real-time</h4>
 <ul class="api-section">
@@ -191,13 +187,10 @@
 <h4>Persistence</h4>
 <ul class="api-section">
 <li data-wodoc-page="Types"><a href="../../../ocsigen-start.client/Os/Types/index.html">Types</a></li>
-<li data-wodoc-page="Email"><a href="../../../ocsigen-start.client/Os/Email/index.html">Email</a></li>
 </ul>
 <h4>Notifications</h4>
 <ul class="api-section">
-<li data-wodoc-page="Notif"><a href="../../../ocsigen-start.client/Os/Notif/index.html">Notif</a></li>
 <li data-wodoc-page="Msg"><a href="../../../ocsigen-start.client/Os/Msg/index.html">Msg</a></li>
-<li data-wodoc-page="Fcm_notif"><a href="../../../ocsigen-start.client/Os/Fcm_notif/index.html">Fcm_notif</a></li>
 </ul>
 <h4>Web pages and services</h4>
 <ul class="api-section">
@@ -206,8 +199,6 @@
 <li data-wodoc-page="Handlers"><a href="../../../ocsigen-start.client/Os/Handlers/index.html">Handlers</a></li>
 <li data-wodoc-page="Icons"><a href="../../../ocsigen-start.client/Os/Icons/index.html">Icons</a></li>
 <li data-wodoc-page="Tips"><a href="../../../ocsigen-start.client/Os/Tips/index.html">Tips</a></li>
-<li data-wodoc-page="Uploader"><a href="../../../ocsigen-start.client/Os/Uploader/index.html">Uploader</a></li>
-<li data-wodoc-page="Request_cache"><a href="../../../ocsigen-start.client/Os/Request_cache/index.html">Request_cache</a></li>
 </ul>
 <h4>Real-time</h4>
 <ul class="api-section">
@@ -234,7 +225,7 @@
   <a href="../../../../../eliom/dev/eliom.client/Eliom/Content/Xml/index.html#type-uri">Eliom.Content.Xml.uri</a></span></code></div><div class="spec-doc"><p><code>avatar_uri_of_avatar ?absolute_path avatar</code> returns the URI (absolute or relative) depending on the value of <code>absolute_path</code>) of the avatar <code>avatar</code>.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-avatar_uri_of_user"><code><span><span class="keyword">val</span> avatar_uri_of_user : 
   <span><span class="optlabel">?absolute_path</span>:bool <span class="arrow">&#45;&gt;</span></span>
   <span><a href="../Types/User/index.html#type-t">Types.User.t</a> <span class="arrow">&#45;&gt;</span></span>
-  <span><a href="../../../../../eliom/dev/eliom.client/Eliom/Content/Xml/index.html#type-uri">Eliom.Content.Xml.uri</a> option</span></span></code></div><div class="spec-doc"><p><code>avatar_uri_of_user user</code> returns the avatar URI (absolute or relative) depending on the value of <code>absolute_path</code>) of the avatar of the user <code>user</code>. It returns <code>None</code> is the user <code>user</code> has no avatar.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-language_of_user"><code><span><span class="keyword">val</span> language_of_user : <span><a href="../Types/User/index.html#type-t">Types.User.t</a> <span class="arrow">&#45;&gt;</span></span> <span>string option</span></span></code></div><div class="spec-doc"><p><code>language_of_user user</code> returns the language of the user <code>user</code></p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-fullname_of_user"><code><span><span class="keyword">val</span> fullname_of_user : <span><a href="../Types/User/index.html#type-t">Types.User.t</a> <span class="arrow">&#45;&gt;</span></span> string</span></code></div><div class="spec-doc"><p>Retrieve the full name of user (which is the concatenation of the first name and last name).</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-is_complete"><code><span><span class="keyword">val</span> is_complete : <span><a href="../Types/User/index.html#type-t">Types.User.t</a> <span class="arrow">&#45;&gt;</span></span> bool</span></code></div><div class="spec-doc"><p><code>is_complete user</code> returns <code>true</code> if the first name and the last name of <code>Types.user</code> have been completed yet.</p></div></div></div>
+  <span><a href="../../../../../eliom/dev/eliom.client/Eliom/Content/Xml/index.html#type-uri">Eliom.Content.Xml.uri</a> option</span></span></code></div><div class="spec-doc"><p><code>avatar_uri_of_user user</code> returns the avatar URI (absolute or relative) depending on the value of <code>absolute_path</code>) of the avatar of the user <code>user</code>. It returns <code>None</code> is the user <code>user</code> has no avatar.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-language_of_user"><code><span><span class="keyword">val</span> language_of_user : <span><a href="../Types/User/index.html#type-t">Types.User.t</a> <span class="arrow">&#45;&gt;</span></span> <span>string option</span></span></code></div><div class="spec-doc"><p><code>language_of_user user</code> returns the language of the user <code>user</code></p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-fullname_of_user"><code><span><span class="keyword">val</span> fullname_of_user : <span><a href="../Types/User/index.html#type-t">Types.User.t</a> <span class="arrow">&#45;&gt;</span></span> string</span></code></div><div class="spec-doc"><p>Retrieve the full name of user (which is the concatenation of the first name and last name).</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-is_complete"><code><span><span class="keyword">val</span> is_complete : <span><a href="../Types/User/index.html#type-t">Types.User.t</a> <span class="arrow">&#45;&gt;</span></span> bool</span></code></div><div class="spec-doc"><p><code>is_complete user</code> returns <code>true</code> if the first name and the last name of <code>user</code> have been filled in.</p></div></div></div>
       </article>
     </div>
   </div>

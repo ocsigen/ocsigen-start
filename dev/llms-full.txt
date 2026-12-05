@@ -1,13 +1,13 @@
 # Ocsigen Start
 
-> Ocsigen Start is a ready-to-use application skeleton for building client-server web and mobile applications with `Eliom` and `Ocsigen Toolkit`. It ships with user management, notifications, a database schema and many code examples, so you can focus on your own features from day one.
+> Ocsigen Start is a ready-to-use application skeleton for building client-server web and mobile applications with [Eliom](./../../eliom/dev/index.md) and [Ocsigen Toolkit](./../../ocsigen-toolkit/dev/index.md). It ships with user management, notifications, a database schema and many code examples, so you can focus on your own features from day one.
 
 
 ---
 
 # Ocsigen Start
 
-Ocsigen Start is a ready-to-use application skeleton for building client-server web and mobile applications with `Eliom` and `Ocsigen Toolkit`. It ships with user management, notifications, a database schema and many code examples, so you can focus on your own features from day one.
+Ocsigen Start is a ready-to-use application skeleton for building client-server web and mobile applications with [Eliom](./../../eliom/dev/index.md) and [Ocsigen Toolkit](./../../ocsigen-toolkit/dev/index.md). It ships with user management, notifications, a database schema and many code examples, so you can focus on your own features from day one.
 
 Use it to learn Ocsigen or to quickly create your own Minimum Viable Product. The application is cross-platform: it works as a Web app or as a mobile app for iOS or Android (via [Cordova](https://cordova.apache.org/)).
 
@@ -17,19 +17,29 @@ Ocsigen Start is part of the [Ocsigen project](https://ocsigen.org).
 
 If you want to test the demo application before installing Ocsigen Start, **a live version is running [here](https://ocsigen.org/ocsigen-start/demo/)**.
 
-You can also download the mobile app [on Google Play store](https://play.google.com/store/apps/details?id=com.osdemo.mobile) (for Android) or download the [APK for Android](files/osdemo.apk) or the [iOS version](files/osdemo-ios.tgz) (to be installed using XCode).
+You can also download the mobile app: the [APK for Android](https://ocsigen.org/ocsigen-start/latest/files/osdemo.apk) or the [iOS version](https://ocsigen.org/ocsigen-start/latest/files/osdemo-ios.tgz) (to be installed using XCode).
 
- [![Ocsigen Start](files/screenshots/start1.png)](files/screenshots/start1.png) [![Ocsigen Start](files/screenshots/start2.png)](files/screenshots/start2.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start1.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start2.png)
 
- [![Ocsigen Start](files/screenshots/start-mobile-1.png)](files/screenshots/start-mobile-1.png) [![Ocsigen Start](files/screenshots/start-mobile-2.png)](files/screenshots/start-mobile-2.png) [![Ocsigen Start](files/screenshots/start-mobile-4.png)](files/screenshots/start-mobile-4.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-1.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-2.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-4.png)
 
 Ocsigen Start is composed of two main parts:
 
 - The generated code which gives a default behaviour to your application. Adapt it to your needs and remove the parts you don't need. Feel free to redistribute it as you wish.<br/> It includes a demo of many features from Eliom, Js\_of\_ocaml, Tyxml, Ocsigen Toolkit. Use it to learn quickly the main principles of multi-tier programming.
 - A library with user management (authentication, registration of new users with activation links sent by email, recovery of lost passwords, a page to update settings, etc.), tips for new users, notifications to send information to other users, and more.
- [![Ocsigen Start](files/screenshots/start3.png)](files/screenshots/start3.png) [![Ocsigen Start](files/screenshots/start4.png)](files/screenshots/start4.png) [![Ocsigen Start](files/screenshots/start5.png)](files/screenshots/start5.png) [![Ocsigen Start](files/screenshots/start6.png)](files/screenshots/start6.png)
 
- [![Ocsigen Start](files/screenshots/start-mobile-3.png)](files/screenshots/start-mobile-3.png) [![Ocsigen Start](files/screenshots/start-mobile-6.png)](files/screenshots/start-mobile-6.png) [![Ocsigen Start](files/screenshots/start-mobile-7.png)](files/screenshots/start-mobile-7.png) [![Ocsigen Start](files/screenshots/start-mobile-8.png)](files/screenshots/start-mobile-8.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start3.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start4.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start5.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start6.png)
+
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-3.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-6.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-7.png)
+![Ocsigen Start](https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-8.png)
 
 ## Getting started
 
@@ -77,7 +87,7 @@ Then install the opam packages that the generated project depends on, from its d
 ```shell
 opam install --deps-only .
 ```
-For details on creating the database and launching the application, refer to the template's [README](https://github.com/ocsigen/ocsigen-start/blob/master/template.distillery/README.md).
+For details on creating the database and launching the application, refer to the file `README.md` of the generated project (also online for the template of [Ocsigen Start 9\.0.0](https://github.com/ocsigen/ocsigen-start/blob/9.0.0/template.distillery/README.md)).
 
 ## Migrating from version 8
 
@@ -95,7 +105,7 @@ The dune rules of the template are now generated by [ocsigen-dune-rules](https:/
 
 ## Library overview
 
-We provide a tour of the Ocsigen Start library. Most modules have server- and client-side versions. (In the API documentation, there are links near the top of each module page for selecting the side.)
+We provide a tour of the Ocsigen Start library. Most modules have server- and client-side versions, documented separately in the libraries `ocsigen-start.server` and `ocsigen-start.client`. The links below go to the server side. (On ocsigen.org, there are links near the top of each module page for selecting the side.)
 
 The template uses all these modules, and can thus act as a good starting guide. Look around\!
 
@@ -126,8 +136,8 @@ Various modules for producing icons, messages, custom pages, tips, connection fo
 
 ### Services, handlers, sessions
 
-- [`Os.Services`](./ocsigen-start.server/Os-Services.md): Eliom services pre-defined by Ocsigen Start. These produce the default user interface of the template. See `the Eliom manual page on services` for a general introduction to Eliom services.
-- [`Os.Handlers`](./ocsigen-start.server/Os-Handlers.md): The handlers (functions) that implement the services in [`Os.Services`](./ocsigen-start.server/Os-Services.md). `The Eliom manual page on service handlers` explains how to implement handlers.
+- [`Os.Services`](./ocsigen-start.server/Os-Services.md): Eliom services pre-defined by Ocsigen Start. These produce the default user interface of the template. See [the Eliom manual page on services](./../../eliom/dev/server/services/types.md) for a general introduction to Eliom services.
+- [`Os.Handlers`](./ocsigen-start.server/Os-Handlers.md): The handlers (functions) that implement the services in [`Os.Services`](./ocsigen-start.server/Os-Services.md). [The Eliom manual page on service handlers](./../../eliom/dev/server/services/handlers.md) explains how to implement handlers.
 - [`Os.Session`](./ocsigen-start.server/Os-Session.md): manage user sessions, e.g., execute actions when users connect or disconnect.
 
 ### Other utilities
@@ -169,7 +179,7 @@ val __link : unit
 ```ocaml
 val restart_process : unit -> unit
 ```
-`restart_process ()` restarts the client. For mobile application, it restarts the application by going to `"index.html"`. For other types of clients, [`Eliom.Service.reload_action`](../../../eliom/dev/eliom.client/Eliom-Service.md#val-reload_action) is used as argument of [`Eliom.Client.exit_to`](../../../eliom/dev/eliom.client/Eliom-Client.md#val-exit_to)
+`restart_process ()` restarts the client. For mobile application, it restarts the application by going to `"index.html"`. For other types of clients, [`Eliom.Service.reload_action`](../../../eliom/dev/eliom.server/Eliom-Service.md#val-reload_action) is used as argument of `Eliom.Client.exit_to`
 
 ```ocaml
 val set_error_handler : (exn -> unit Lwt.t) -> unit
@@ -285,7 +295,7 @@ Instead of exception, the module `Opt` returns an option.
 ```ocaml
 val remove_email_from_user : string -> unit Lwt.t
 ```
-`remove_email_from_user email` removes the email `email` of the current user. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected). If `email` is the main email of the current user, it fails with `Db.Main_email_removal_attempt`.
+`remove_email_from_user email` removes the email `email` of the current user. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected). If `email` is the main email of the current user, it fails with `Db.Main_email_removal_attempt`. Called from the client, both failures reach the caller as `Eliom.Client_value.Exception_on_server`.
 
 ```ocaml
 val update_main_email : string -> unit Lwt.t
@@ -451,7 +461,7 @@ val add_email_handler : unit -> string -> unit Lwt.t
 ```ocaml
 exception Custom_action_link of Types.Action_link_key.info * bool
 ```
-Exception raised when something went wrong with an action link key. The action link key is given as parameter as a type `Types.actionlinkkey_info`.
+Exception raised when something went wrong with an action link key. The action link key is given as parameter as a type [`Types.Action_link_key.info`](./Os-Types-Action_link_key.md#type-info).
 
 ```ocaml
 exception Account_already_activated_unconnected of Types.Action_link_key.info
@@ -823,11 +833,11 @@ val msg :
 ```
 Call this function either from client or server side to display an error message in the page.
 
-The message is displayed in a special box (a `"div"` with id `"os_msg"` created automatically in the body of the page).
+The message is a `"p"` element added to a special box (a `"div"` with id `"os-msg"` created automatically in the body of the page).
 
-It is displayed during a short amount of time then disappears. You may change the duration in seconds with the parameter `duration` (default can be set using function `Msg.set_default_duration`).
+It is displayed during a short amount of time then disappears. You may change the duration in seconds with the parameter `duration` (default can be set on the server using function `Msg.set_default_duration`).
 
-The two levels correspond to different classes that you can personalize by modifying the CSS class `"os_err"` (added for error messages to the box with ID `"os_msg"`).
+The level sets the CSS class of the message: messages of level ``Err` (the default) have class `"os-err"`, messages of level ``Msg` have no class.
 
 If `?onload` is `true`, the message is displayed after the next page is displayed (default `false`). When called on server side, this is always the case.
 
@@ -1248,7 +1258,7 @@ val forgot_password_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A POST service when the user forgot his password. See `Handlers.forgot_password_handler` for a default handler.
+A POST service when the user forgot his password. See `Handlers.forgot_password_handler` (server side) for a default handler.
 
 ```ocaml
 val set_personal_data_service : 
@@ -1268,7 +1278,7 @@ val set_personal_data_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A POST service to update the basic user data like first name, last name and password. See `Handlers.set_personal_data_handler'` for a default handler.
+A POST service to update the basic user data like first name, last name and password. See `Handlers.set_personal_data_handler` (server side) for a default handler.
 
 ```ocaml
 val sign_up_service : 
@@ -1338,7 +1348,7 @@ val action_link_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A GET service for action link keys. See [`Handlers.action_link_handler`](./Os-Handlers.md#val-action_link_handler) for a default handler and `Db.action_link_table` for more information about the action process.
+A GET service for action link keys. See [`Handlers.action_link_handler`](./Os-Handlers.md#val-action_link_handler) for a default handler and [`Types.Action_link_key.info`](./Os-Types-Action_link_key.md#type-info) for the information attached to an action link key.
 
 ```ocaml
 val set_password_service : 
@@ -1356,7 +1366,7 @@ val set_password_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A POST service to update the password. An update password action is associated with the confirmation password. See `Handlers.set_password_handler'` for a default handler.
+A POST service to update the password. An update password action is associated with the confirmation password. See `Handlers.set_password_handler` (server side) for a default handler.
 
 ```ocaml
 val add_email_service : 
@@ -1390,7 +1400,7 @@ val update_language_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A POST service to update the language of the current user. See `Handlers.update_language_handler` for a default handler.
+A POST service to update the language of the current user. Ocsigen Start does not provide a handler for this service. The application template defines one: `update_language_handler`, in module `<app>_handlers` of a generated application.
 
 ```ocaml
 val confirm_code_signup_service : 
@@ -1497,7 +1507,7 @@ val connected_fun :
   'b ->
   'c Lwt.t
 ```
-Same as [`connected_fun`](./#val-connected_fun) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id.
+Same as [`Session.connected_fun`](./Os-Session.md#val-connected_fun) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id. For `force_unconnected`, see [`connected_wrapper`](./Os-Session.md#val-connected_wrapper).
 
 ```ocaml
 val connected_rpc : 
@@ -1509,7 +1519,7 @@ val connected_rpc :
   'a ->
   'b Lwt.t
 ```
-Same as [`connected_rpc`](./#val-connected_rpc) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id.
+Same as [`Session.connected_rpc`](./Os-Session.md#val-connected_rpc) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id. For `force_unconnected`, see [`connected_wrapper`](./Os-Session.md#val-connected_wrapper).
 
 
 ---
@@ -1530,7 +1540,7 @@ Close all sessions of current user. If `?user_indep` is `true` (default), will a
 ```ocaml
 val disconnect : unit -> unit Lwt.t
 ```
-Close a session by discarding server side states for current browser (session and session group), current client process (tab) and current request. Only default Eliom scopes are affected, but not user independent scopes. The actions registered for session close (by `on_close_session`) will be executed just before the session is actually closed.
+Close a session by discarding server side states for current browser (session and session group), current client process (tab) and current request. Only default Eliom scopes are affected, but not user independent scopes. The actions registered on the server with `on_pre_close_session` are executed just before the session is closed, and those registered with `on_post_close_session` just after.
 
 ```ocaml
 val connected_fun : 
@@ -1544,11 +1554,9 @@ val connected_fun :
 ```
 Wrapper for service handlers that fetches automatically connection information. Register `(connected_fun f)` as handler for your services, where `f` is a function taking user id, GET parameters and POST parameters. If no user is connected, the service will fail by raising `Not_connected`. Otherwise it calls function `f`. To provide another behaviour in case the user is not connected, have a look at [`Opt.connected_fun`](./Os-Session-Opt.md#val-connected_fun) or module [`Page`](./Os-Page.md).
 
-Arguments `?allow` and `?deny` make possible to restrict access to some user groups. If access is denied, function `?deny_fun` will be called. By default, it raises `Permissiondenied`.
+Arguments `?allow` and `?deny` make possible to restrict access to some user groups. If access is denied, function `?deny_fun` will be called. By default, it raises [`Permission_denied`](./#exception-Permission_denied).
 
 When called on client side, no security check is done.
-
-If optional argument `force_unconnected` is `true`, it will not try to find session information, and behave as if user were not connected (default is `false`). This allows to use functions from module [`Current_user`](./Os-Current_user.md) in functions outside application without failing.
 
 Use only one connection wrapper for each request\!
 
@@ -1574,6 +1582,8 @@ val connected_wrapper :
   'b Lwt.t
 ```
 Wrapper for server functions when you do not need userid (see [`connected_fun`](./#val-connected_fun)). It is recommended to use this wrapper for all your server functions\!
+
+If optional argument `force_unconnected` is `true`, it will not try to find session information, and behave as if user were not connected (default is `false`). This allows to use functions from module [`Current_user`](./Os-Current_user.md) in functions outside application without failing.
 
 ```ocaml
 module Opt : sig ... end
@@ -1869,7 +1879,7 @@ Retrieve the full name of user (which is the concatenation of the first name and
 ```ocaml
 val is_complete : Types.User.t -> bool
 ```
-`is_complete user` returns `true` if the first name and the last name of `Types.user` have been completed yet.
+`is_complete user` returns `true` if the first name and the last name of `user` have been filled in.
 
 
 ---
@@ -2034,7 +2044,7 @@ parameter a attributes of the form.
 ```ocaml
 val avatar : Types.User.t -> [> `I | `Img ] Eliom.Content.Html.F.elt
 ```
-`avatar user` creates an image HTML tag (with Eliom.Content.HTML.F) with an alt attribute to `"picture"` and with class `"os-avatar"`. If the user has no avatar, the default icon representing the user (see [`Ot.Icons.F.user`](../../../ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot-Icons-F.md#val-user)) is returned.
+`avatar user` creates an image HTML tag (with Eliom.Content.HTML.F) with an alt attribute to `"picture"` and with class `"os-avatar"`. If the user has no avatar, the default icon representing the user (see [`Ot.Icons.F.user`](../../../ocsigen-toolkit/dev/ocsigen-toolkit.server/Ot-Icons-F.md#val-user)) is returned.
 
 parameter user the user.
 ```ocaml
@@ -3065,7 +3075,7 @@ Instead of exception, the module `Opt` returns an option.
 ```ocaml
 val remove_email_from_user : string -> unit Lwt.t
 ```
-`remove_email_from_user email` removes the email `email` of the current user. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected). If `email` is the main email of the current user, it fails with [`Db.Main_email_removal_attempt`](./Os-Db.md#exception-Main_email_removal_attempt).
+`remove_email_from_user email` removes the email `email` of the current user. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected). If `email` is the main email of the current user, it fails with `Db.Main_email_removal_attempt`. Called from the client, both failures reach the caller as `Eliom.Client_value.Exception_on_server`.
 
 ```ocaml
 val update_main_email : string -> unit Lwt.t
@@ -4031,7 +4041,7 @@ val update_language : userid:Types.User.id -> language:string -> unit Lwt.t
 ```ocaml
 val verify_password : email:string -> password:string -> Types.User.id Lwt.t
 ```
-`verify_password ~email ~password` returns the userid if user with email `email` is registered with the password `password`. If `password` the password is wrong, it fails with exception [`Wrong_password`](./Os-Db.md#exception-Wrong_password). If user exists but account is not validated, it fails with exception [`Account_not_activated`](./Os-Db.md#exception-Account_not_activated). If user has no password, it fails with exception [`Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Empty_password`](./Os-Db.md#exception-Empty_password).
+`verify_password ~email ~password` returns the userid if user with email `email` is registered with the password `password`. If the password is wrong, it fails with exception [`Wrong_password`](./Os-Db.md#exception-Wrong_password). If user exists but account is not validated, it fails with exception [`Account_not_activated`](./Os-Db.md#exception-Account_not_activated). If user has no password, it fails with exception [`Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Empty_password`](./Os-Db.md#exception-Empty_password).
 
 ```ocaml
 val verify_password_phone : 
@@ -4039,7 +4049,7 @@ val verify_password_phone :
   password:string ->
   Types.User.id Lwt.t
 ```
-`verify_password_phone ~number ~password` returns the userid if user who owns `number` and whose password is `password`. If `password` the password is wrong, it fails with exception [`Wrong_password`](./Os-Db.md#exception-Wrong_password). If user has no password, it fails with exception [`Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Empty_password`](./Os-Db.md#exception-Empty_password).
+`verify_password_phone ~number ~password` returns the userid if user who owns `number` and whose password is `password`. If the password is wrong, it fails with exception [`Wrong_password`](./Os-Db.md#exception-Wrong_password). If user has no password, it fails with exception [`Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Empty_password`](./Os-Db.md#exception-Empty_password).
 
 ```ocaml
 val user_of_userid : 
@@ -4333,7 +4343,7 @@ type t =
 
 The Cordova plugin phonegap-plugin-push interprets some payloads defined in the data key. The following module defines an interface to these payloads. You can find the payloads list here: https://github.com/phonegap/phonegap-plugin-push/blob/v2.0.x/docs/PAYLOAD.md Be aware that if you use this plugin, all attributes must be added in the data object and not in the notification object which must be empty.
 
-Another difference is that by default with the phonegap plugin, a new notification replaces the last one, which is not the case for cordova-plugin-fcm. See `add_notification_id` for more information.
+Another difference is that by default with the phonegap plugin, a new notification replaces the last one, which is not the case for cordova-plugin-fcm. See [`PhoneGap.add_notification_id`](./#val-add_notification_id) for more information.
 
 ```ocaml
 val add_message : string -> t -> t
@@ -4765,12 +4775,14 @@ The type [`Options.t`](./Os-Fcm_notif-Options.md#type-t) contains the list of re
 
 The type [`Notification.t`](./Os-Fcm_notif-Notification.md#type-t) contains the notification payloads. The description is given here: https://firebase.google.com/docs/cloud-messaging/http-server-ref
 
-You can create an empty value of type [`Notification.t`](./Os-Fcm_notif-Notification.md#type-t) with [`Notification.empty`](./Os-Fcm_notif-Notification.md#val-empty). As described in the link given above, you can add a title, a body, etc to the notification. In general, to add the payload `payload`, you can use the function `add_(payload)`. The notification value is at the end to be able to use the pipe. For example, to add a title and a message, you can use: ` <<code language="ocaml" |
-      Notification.empty () |>
-      add_title "Hello, World!" |>
-      add_body "Message to the world!"
-    >> `
+You can create an empty value of type [`Notification.t`](./Os-Fcm_notif-Notification.md#type-t) with [`Notification.empty`](./Os-Fcm_notif-Notification.md#val-empty). As described in the link given above, you can add a title, a body, etc to the notification. In general, to add the payload `payload`, you can use the function `add_(payload)`. The notification value is at the end to be able to use the pipe. For example, to add a title and a message, you can use:
 
+```ocaml
+  Notification.(
+    empty ()
+    |> add_title "Hello, World!"
+    |> add_body "Message to the world!")
+```
 ```ocaml
 exception FCM_empty_response
 ```
@@ -4937,7 +4949,7 @@ val add_email_handler : unit -> string -> unit Lwt.t
 ```ocaml
 exception Custom_action_link of Types.Action_link_key.info * bool
 ```
-Exception raised when something went wrong with an action link key. The action link key is given as parameter as a type `Types.actionlinkkey_info`.
+Exception raised when something went wrong with an action link key. The action link key is given as parameter as a type [`Types.Action_link_key.info`](./Os-Types-Action_link_key.md#type-info).
 
 ```ocaml
 exception Account_already_activated_unconnected of Types.Action_link_key.info
@@ -5361,11 +5373,11 @@ val msg :
 ```
 Call this function either from client or server side to display an error message in the page.
 
-The message is displayed in a special box (a `"div"` with id `"os_msg"` created automatically in the body of the page).
+The message is a `"p"` element added to a special box (a `"div"` with id `"os-msg"` created automatically in the body of the page).
 
-It is displayed during a short amount of time then disappears. You may change the duration in seconds with the parameter `duration` (default can be set using function [`Msg.set_default_duration`](./#val-set_default_duration)).
+It is displayed during a short amount of time then disappears. You may change the duration in seconds with the parameter `duration` (default can be set on the server using function `Msg.set_default_duration`).
 
-The two levels correspond to different classes that you can personalize by modifying the CSS class `"os_err"` (added for error messages to the box with ID `"os_msg"`).
+The level sets the CSS class of the message: messages of level ``Err` (the default) have class `"os-err"`, messages of level ``Msg` have no class.
 
 If `?onload` is `true`, the message is displayed after the next page is displayed (default `false`). When called on server side, this is always the case.
 
@@ -6348,7 +6360,7 @@ val forgot_password_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A POST service when the user forgot his password. See [`Handlers.forgot_password_handler`](./Os-Handlers.md#val-forgot_password_handler) for a default handler.
+A POST service when the user forgot his password. See `Handlers.forgot_password_handler` (server side) for a default handler.
 
 ```ocaml
 val set_personal_data_service : 
@@ -6368,7 +6380,7 @@ val set_personal_data_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A POST service to update the basic user data like first name, last name and password. See `Handlers.set_personal_data_handler'` for a default handler.
+A POST service to update the basic user data like first name, last name and password. See `Handlers.set_personal_data_handler` (server side) for a default handler.
 
 ```ocaml
 val sign_up_service : 
@@ -6438,7 +6450,7 @@ val action_link_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A GET service for action link keys. See [`Handlers.action_link_handler`](./Os-Handlers.md#val-action_link_handler) for a default handler and `Db.action_link_table` for more information about the action process.
+A GET service for action link keys. See [`Handlers.action_link_handler`](./Os-Handlers.md#val-action_link_handler) for a default handler and [`Types.Action_link_key.info`](./Os-Types-Action_link_key.md#type-info) for the information attached to an action link key.
 
 ```ocaml
 val set_password_service : 
@@ -6456,7 +6468,7 @@ val set_password_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A POST service to update the password. An update password action is associated with the confirmation password. See `Handlers.set_password_handler'` for a default handler.
+A POST service to update the password. An update password action is associated with the confirmation password. See `Handlers.set_password_handler` (server side) for a default handler.
 
 ```ocaml
 val add_email_service : 
@@ -6490,7 +6502,7 @@ val update_language_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A POST service to update the language of the current user. See `Handlers.update_language_handler` for a default handler.
+A POST service to update the language of the current user. Ocsigen Start does not provide a handler for this service. The application template defines one: `update_language_handler`, in module `<app>_handlers` of a generated application.
 
 ```ocaml
 val confirm_code_signup_service : 
@@ -6597,7 +6609,7 @@ val connected_fun :
   'b ->
   'c Lwt.t
 ```
-Same as [`connected_fun`](./#val-connected_fun) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id.
+Same as [`Session.connected_fun`](./Os-Session.md#val-connected_fun) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id. For `force_unconnected`, see [`connected_wrapper`](./Os-Session.md#val-connected_wrapper).
 
 ```ocaml
 val connected_rpc : 
@@ -6609,7 +6621,7 @@ val connected_rpc :
   'a ->
   'b Lwt.t
 ```
-Same as [`connected_rpc`](./#val-connected_rpc) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id.
+Same as [`Session.connected_rpc`](./Os-Session.md#val-connected_rpc) but instead of failing in case the user is not connected, the function given as parameter takes an `Types.User.id option` for user id. For `force_unconnected`, see [`connected_wrapper`](./Os-Session.md#val-connected_wrapper).
 
 
 ---
@@ -6707,7 +6719,7 @@ Close all sessions of current user (or `userid` if present). If `?user_indep` is
 ```ocaml
 val disconnect : unit -> unit Lwt.t
 ```
-Close a session by discarding server side states for current browser (session and session group), current client process (tab) and current request. Only default Eliom scopes are affected, but not user independent scopes. The actions registered for session close (by `on_close_session`) will be executed just before the session is actually closed.
+Close a session by discarding server side states for current browser (session and session group), current client process (tab) and current request. Only default Eliom scopes are affected, but not user independent scopes. The actions registered on the server with `on_pre_close_session` are executed just before the session is closed, and those registered with `on_post_close_session` just after.
 
 ```ocaml
 val connected_fun : 
@@ -6721,11 +6733,9 @@ val connected_fun :
 ```
 Wrapper for service handlers that fetches automatically connection information. Register `(connected_fun f)` as handler for your services, where `f` is a function taking user id, GET parameters and POST parameters. If no user is connected, the service will fail by raising `Not_connected`. Otherwise it calls function `f`. To provide another behaviour in case the user is not connected, have a look at [`Opt.connected_fun`](./Os-Session-Opt.md#val-connected_fun) or module [`Page`](./Os-Page.md).
 
-Arguments `?allow` and `?deny` make possible to restrict access to some user groups. If access is denied, function `?deny_fun` will be called. By default, it raises `Permissiondenied`.
+Arguments `?allow` and `?deny` make possible to restrict access to some user groups. If access is denied, function `?deny_fun` will be called. By default, it raises [`Permission_denied`](./#exception-Permission_denied).
 
 When called on client side, no security check is done.
-
-If optional argument `force_unconnected` is `true`, it will not try to find session information, and behave as if user were not connected (default is `false`). This allows to use functions from module [`Current_user`](./Os-Current_user.md) in functions outside application without failing.
 
 Use only one connection wrapper for each request\!
 
@@ -6751,6 +6761,8 @@ val connected_wrapper :
   'b Lwt.t
 ```
 Wrapper for server functions when you do not need userid (see [`connected_fun`](./#val-connected_fun)). It is recommended to use this wrapper for all your server functions\!
+
+If optional argument `force_unconnected` is `true`, it will not try to find session information, and behave as if user were not connected (default is `false`). This allows to use functions from module [`Current_user`](./Os-Current_user.md) in functions outside application without failing.
 
 ```ocaml
 module Opt : sig ... end
@@ -7161,7 +7173,7 @@ Retrieve the full name of user (which is the concatenation of the first name and
 ```ocaml
 val is_complete : Types.User.t -> bool
 ```
-`is_complete user` returns `true` if the first name and the last name of `Types.user` have been completed yet.
+`is_complete user` returns `true` if the first name and the last name of `user` have been filled in.
 
 ```ocaml
 val add_actionlinkkey : 
@@ -7181,7 +7193,7 @@ val add_actionlinkkey :
 ```ocaml
 val verify_password : email:string -> password:string -> Types.User.id Lwt.t
 ```
-`verify_password ~email ~password` returns the userid if user with email `email` is registered with the password `password`. If `password` the password is wrong, it fails with exception `Wrong_password`. If user exists but account is not validated, it fails with exception `Account_not_activated`. If user has no password, it fails with exception `Password_not_set`. If user is not found, it fails with exception [`No_such_user`](./#exception-No_such_user). If password is empty, it fails with exception `Empty_password`.
+`verify_password ~email ~password` returns the userid if user with email `email` is registered with the password `password`. If the password is wrong, it fails with exception [`Db.Wrong_password`](./Os-Db.md#exception-Wrong_password). If user exists but account is not validated, it fails with exception [`Db.Account_not_activated`](./Os-Db.md#exception-Account_not_activated). If user has no password, it fails with exception [`Db.Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`Db.No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Db.Empty_password`](./Os-Db.md#exception-Empty_password).
 
 ```ocaml
 val user_of_userid : Types.User.id -> Types.User.t Lwt.t
@@ -7335,7 +7347,7 @@ This module implements a cache of user using [`Eliom.Cscache`](../../../eliom/de
 ```ocaml
 val cache : (Types.User.id, Types.User.t) Eliom.Cscache.t
 ```
-Cache keeping userid and user information as a `Types.user` type.
+Cache keeping userid and user information as a [`Types.User.t`](./Os-Types-User.md#type-t) type.
 
 ```ocaml
 val get_data_from_db : 'a -> Types.User.id -> Types.User.t Lwt.t

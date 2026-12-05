@@ -27,12 +27,14 @@ The type [`Options.t`](./Os-Fcm_notif-Options.md#type-t) contains the list of re
 
 The type [`Notification.t`](./Os-Fcm_notif-Notification.md#type-t) contains the notification payloads. The description is given here: https://firebase.google.com/docs/cloud-messaging/http-server-ref
 
-You can create an empty value of type [`Notification.t`](./Os-Fcm_notif-Notification.md#type-t) with [`Notification.empty`](./Os-Fcm_notif-Notification.md#val-empty). As described in the link given above, you can add a title, a body, etc to the notification. In general, to add the payload `payload`, you can use the function `add_(payload)`. The notification value is at the end to be able to use the pipe. For example, to add a title and a message, you can use: ` <<code language="ocaml" |
-      Notification.empty () |>
-      add_title "Hello, World!" |>
-      add_body "Message to the world!"
-    >> `
+You can create an empty value of type [`Notification.t`](./Os-Fcm_notif-Notification.md#type-t) with [`Notification.empty`](./Os-Fcm_notif-Notification.md#val-empty). As described in the link given above, you can add a title, a body, etc to the notification. In general, to add the payload `payload`, you can use the function `add_(payload)`. The notification value is at the end to be able to use the pipe. For example, to add a title and a message, you can use:
 
+```ocaml
+  Notification.(
+    empty ()
+    |> add_title "Hello, World!"
+    |> add_body "Message to the world!")
+```
 ```ocaml
 exception FCM_empty_response
 ```

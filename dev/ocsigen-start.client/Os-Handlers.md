@@ -25,7 +25,7 @@ val add_email_handler : unit -> string -> unit Lwt.t
 ```ocaml
 exception Custom_action_link of Types.Action_link_key.info * bool
 ```
-Exception raised when something went wrong with an action link key. The action link key is given as parameter as a type `Types.actionlinkkey_info`.
+Exception raised when something went wrong with an action link key. The action link key is given as parameter as a type [`Types.Action_link_key.info`](./Os-Types-Action_link_key.md#type-info).
 
 ```ocaml
 exception Account_already_activated_unconnected of Types.Action_link_key.info

@@ -135,7 +135,7 @@ Retrieve the full name of user (which is the concatenation of the first name and
 ```ocaml
 val is_complete : Types.User.t -> bool
 ```
-`is_complete user` returns `true` if the first name and the last name of `Types.user` have been completed yet.
+`is_complete user` returns `true` if the first name and the last name of `user` have been filled in.
 
 ```ocaml
 val add_actionlinkkey : 
@@ -155,7 +155,7 @@ val add_actionlinkkey :
 ```ocaml
 val verify_password : email:string -> password:string -> Types.User.id Lwt.t
 ```
-`verify_password ~email ~password` returns the userid if user with email `email` is registered with the password `password`. If `password` the password is wrong, it fails with exception `Wrong_password`. If user exists but account is not validated, it fails with exception `Account_not_activated`. If user has no password, it fails with exception `Password_not_set`. If user is not found, it fails with exception [`No_such_user`](./#exception-No_such_user). If password is empty, it fails with exception `Empty_password`.
+`verify_password ~email ~password` returns the userid if user with email `email` is registered with the password `password`. If the password is wrong, it fails with exception [`Db.Wrong_password`](./Os-Db.md#exception-Wrong_password). If user exists but account is not validated, it fails with exception [`Db.Account_not_activated`](./Os-Db.md#exception-Account_not_activated). If user has no password, it fails with exception [`Db.Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`Db.No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Db.Empty_password`](./Os-Db.md#exception-Empty_password).
 
 ```ocaml
 val user_of_userid : Types.User.id -> Types.User.t Lwt.t
