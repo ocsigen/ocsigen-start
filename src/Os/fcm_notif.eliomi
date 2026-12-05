@@ -76,11 +76,12 @@
     [payload], you can use the function [add_(payload)]. The notification value
     is at the end to be able to use the pipe. For example, to add a title and a
     message, you can use:
-    {% <<code language="ocaml" |
-      Notification.empty () |>
-      add_title "Hello, World!" |>
-      add_body "Message to the world!"
-    >> %}
+    {[
+      Notification.(
+        empty ()
+        |> add_title "Hello, World!"
+        |> add_body "Message to the world!")
+    ]}
 *)
 
 exception FCM_empty_response
@@ -198,7 +199,8 @@ module Data : sig
 
         Another difference is that by default with the phonegap plugin, a new
         notification replaces the last one, which is not the case for
-        cordova-plugin-fcm. See {!add_notification_id} for more information.
+        cordova-plugin-fcm. See {!PhoneGap.add_notification_id} for more
+        information.
      *)
   module PhoneGap : sig
     val add_message : string -> t -> t

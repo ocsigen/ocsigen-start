@@ -17,27 +17,21 @@ Ocsigen Start is part of the {{:https://ocsigen.org}Ocsigen project}.
 If you want to test the demo application before installing Ocsigen Start,
 {b a live version is running {{:https://ocsigen.org/ocsigen-start/demo/}here}}.
 
-You can also download the mobile app
-{{:https://play.google.com/store/apps/details?id=com.osdemo.mobile}on Google Play store} (for Android)
-or download the
-{{:files/osdemo.apk}APK for Android}
+You can also download the mobile app: the
+{{:https://ocsigen.org/ocsigen-start/latest/files/osdemo.apk}APK for Android}
 or the
-{{:files/osdemo-ios.tgz}iOS version} (to be installed using XCode).
+{{:https://ocsigen.org/ocsigen-start/latest/files/osdemo-ios.tgz}iOS version}
+(to be installed using XCode).
 
 {%wodoc:div class="screenshots"%}
-{{:files/screenshots/start1.png}
-{%wodoc:img src="files/screenshots/start1.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start2.png}
-{%wodoc:img src="files/screenshots/start2.png" alt="Ocsigen Start"%}}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start1.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start2.png}Ocsigen Start}
 {%wodoc:end%}
 
 {%wodoc:div class="screenshots"%}
-{{:files/screenshots/start-mobile-1.png}
-{%wodoc:img src="files/screenshots/start-mobile-1.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start-mobile-2.png}
-{%wodoc:img src="files/screenshots/start-mobile-2.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start-mobile-4.png}
-{%wodoc:img src="files/screenshots/start-mobile-4.png" alt="Ocsigen Start"%}}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-1.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-2.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-4.png}Ocsigen Start}
 {%wodoc:end%}
 
 
@@ -53,25 +47,17 @@ It includes a demo of many features from Eliom, Js_of_ocaml, Tyxml, Ocsigen Tool
   send information to other users, and more.
 
 {%wodoc:div class="screenshots"%}
-{{:files/screenshots/start3.png}
-{%wodoc:img src="files/screenshots/start3.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start4.png}
-{%wodoc:img src="files/screenshots/start4.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start5.png}
-{%wodoc:img src="files/screenshots/start5.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start6.png}
-{%wodoc:img src="files/screenshots/start6.png" alt="Ocsigen Start"%}}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start3.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start4.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start5.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start6.png}Ocsigen Start}
 {%wodoc:end%}
 
 {%wodoc:div class="screenshots"%}
-{{:files/screenshots/start-mobile-3.png}
-{%wodoc:img src="files/screenshots/start-mobile-3.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start-mobile-6.png}
-{%wodoc:img src="files/screenshots/start-mobile-6.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start-mobile-7.png}
-{%wodoc:img src="files/screenshots/start-mobile-7.png" alt="Ocsigen Start"%}}
-{{:files/screenshots/start-mobile-8.png}
-{%wodoc:img src="files/screenshots/start-mobile-8.png" alt="Ocsigen Start"%}}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-3.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-6.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-7.png}Ocsigen Start}
+{{image:https://ocsigen.org/ocsigen-start/latest/files/screenshots/start-mobile-8.png}Ocsigen Start}
 {%wodoc:end%}
 
 
@@ -159,8 +145,9 @@ opam install --deps-only .
 ]}
 
 For details on creating the database and launching the application,
-refer to the template's
-{{:https://github.com/ocsigen/ocsigen-start/blob/master/template.distillery/README.md}README}.
+refer to the file [README.md] of the generated project (also online
+for the template of
+{{:https://github.com/ocsigen/ocsigen-start/blob/9.0.0/template.distillery/README.md}Ocsigen Start 9.0.0}).
 
 {1 Migrating from version 8}
 
@@ -204,8 +191,10 @@ it with yours is the simplest way to see what changed.
 {1 Library overview}
 
 We provide a tour of the Ocsigen Start library. Most modules have
-server- and client-side versions. (In the API documentation, there are
-links near the top of each module page for selecting the side.)
+server- and client-side versions, documented separately in the
+libraries [ocsigen-start.server] and [ocsigen-start.client]. The links
+below go to the server side. (On ocsigen.org, there are links near the
+top of each module page for selecting the side.)
 
 The template uses all these modules, and can thus act as a good
 starting guide. Look around!

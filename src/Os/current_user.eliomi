@@ -54,7 +54,8 @@ val remove_email_from_user : string -> unit Lwt.t
     user.
     If no user is connected, it fails with {!Session.Not_connected}. If
     [email] is the main email of the current user, it fails with
-    {!Db.Main_email_removal_attempt}.
+    [Db.Main_email_removal_attempt]. Called from the client, both failures
+    reach the caller as [Eliom.Client_value.Exception_on_server].
  *)
 
 val update_main_email : string -> unit Lwt.t
