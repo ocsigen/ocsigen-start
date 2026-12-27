@@ -21,7 +21,7 @@ static/defaultcss/%%%PROJECT_NAME%%%.css
 
 # Copies of the Ocsigen Toolkit CSS
 static/css/ot_*.css
-static/css/.import-external-css
+static/defaultcss/.import-external-css
 
 # Dune
 _build
