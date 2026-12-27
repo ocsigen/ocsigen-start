@@ -148,6 +148,12 @@
     background-color: #ffffee;
   }
 }
+/* Fills the height of the page, so that it can be pulled from below the text. */
+.demo-pull-to-refresh-content {
+  display: flow-root; /* keeps the margin of the title inside */
+  min-height: calc(100vh - 112px); /* padding of .os-body */
+}
+
 .demo-tongue {
   display: flex;
   flex-direction: column;
