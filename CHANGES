@@ -12,6 +12,10 @@
   conf-* packages. It no longer depends on conf-postgresql either, which only
   checks for libpq: pgocaml does not use it. The README lists the tools
   to install with the package manager of your system.
+* Os.User_view: the "forgot password" popup of connection_box and user_box
+  now uses the texts of the application: ~a_placeholder_email ("Your email"
+  by default), ~a_placeholder_phone and ~text_send_button.
+  forgot_password_form takes ?a_placeholder_email and ?text.
 
 ===== 9.0.0 (2026-11-26) =====
 * Module namespace modernization

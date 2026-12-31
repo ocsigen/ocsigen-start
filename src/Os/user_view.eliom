@@ -166,8 +166,9 @@ let%shared sign_up_form ?a ?a_placeholder_email ?text ?email () =
   generic_email_form ?a ?a_placeholder_email ?text ?email
     ~service:Services.sign_up_service ()
 
-let%shared forgot_password_form ?a () =
-  generic_email_form ?a ~service:Services.forgot_password_service ()
+let%shared forgot_password_form ?a ?a_placeholder_email ?text () =
+  generic_email_form ?a ?a_placeholder_email ?text
+    ~service:Services.forgot_password_service ()
 
 let%client phone_input ~placeholder ~label f =
   let button = D.button ~a:[a_class ["button"]] [txt label] in
@@ -412,22 +413,26 @@ let%shared bind_popup_button
 let%client forgotpwd_button
     ?(content_popup = "Recover password")
     ?(text_button = "Forgot your password?")
+    ?a_placeholder_email
     ?(phone_placeholder = "Or your phone")
     ?(text_send_button = "Send")
     ?(close = (fun () -> () : unit -> unit))
     () =
   let popup_content _ =
     let h = h2 [txt content_popup] in
+    let form =
+      forgot_password_form ?a_placeholder_email ~text:text_send_button ()
+    in
     Lwt.return @@ div
     @@
     if !enable_phone
     then
       [ h
-      ; forgot_password_form ()
+      ; form
       ; forgot_password_phone_input ~placeholder:phone_placeholder
           text_send_button
       ]
-    else [h; forgot_password_form ()]
+    else [h; form]
   in
   let button_name = text_button in
   let button =
@@ -462,6 +467,8 @@ let%shared sign_in_button
                  ~text_sign_in:~%text_sign_in ()
              ; forgotpwd_button ~content_popup:~%content_popup_forgotpwd
                  ~text_button:~%text_button_forgotpwd
+                 ~a_placeholder_email:~%a_placeholder_email
+                 ~phone_placeholder:~%a_placeholder_phone
                  ~text_send_button:~%text_send_button
                  ~close:(fun () -> Lwt.async close)
                  ()
