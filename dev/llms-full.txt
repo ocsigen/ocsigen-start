@@ -13,6 +13,8 @@ Use it to learn Ocsigen or to quickly create your own Minimum Viable Product. Th
 
 Ocsigen Start is part of the [Ocsigen project](https://ocsigen.org).
 
+New to Ocsigen? Start with the `Ocsigen tutorial`. Its chapter `Your first app in 5 minutes` creates an application from the Ocsigen Start template.
+
 ## Demo
 
 If you want to test the demo application before installing Ocsigen Start, **a live version is running [here](https://ocsigen.org/ocsigen-start/demo/)**.
