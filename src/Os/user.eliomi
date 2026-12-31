@@ -111,7 +111,7 @@ val fullname_of_user : Types.User.t -> string
 
 val is_complete : Types.User.t -> bool
 (** [is_complete user] returns [true] if the first name and the last name of
-    {!Types.user} have been completed yet.
+    [user] have been filled in.
  *)
 
 [%%server.start]
@@ -138,13 +138,13 @@ val add_actionlinkkey :
 val verify_password : email:string -> password:string -> Types.User.id Lwt.t
 (** [verify_password ~email ~password] returns the userid if user with email
     [email] is registered with the password [password].
-    If [password] the password is wrong,
-    it fails with exception {!Wrong_password}.
+    If the password is wrong,
+    it fails with exception {!Db.Wrong_password}.
     If user exists but account is not validated,
-    it fails with exception {!Account_not_activated}.
-    If user has no password, it fails with exception {!Password_not_set}.
-    If user is not found, it fails with exception {!No_such_user}.
-    If password is empty, it fails with exception {!Empty_password}. *)
+    it fails with exception {!Db.Account_not_activated}.
+    If user has no password, it fails with exception {!Db.Password_not_set}.
+    If user is not found, it fails with exception {!Db.No_such_user}.
+    If password is empty, it fails with exception {!Db.Empty_password}. *)
 
 val user_of_userid : Types.User.id -> Types.User.t Lwt.t
 (** [user_of_userid userid] returns the information about the user with ID

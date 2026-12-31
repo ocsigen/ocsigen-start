@@ -76,7 +76,7 @@ STYLE_DEPS := $(SASS_SRC) $(wildcard $(SASSDIR)/*.scss) $(wildcard $(SASSDIR)/li
 else
 STYLE_DEPS := $(CSS_FILES)
 endif
-$(LOCAL_CSS): $(STYLE_DEPS) $(LOCAL_STATIC_CSS)/.import-external-css | check_sass
+$(LOCAL_CSS): $(STYLE_DEPS) $(LOCAL_STATIC_DEFAULTCSS)/.import-external-css | check_sass
 ifeq "$(USE_SASS)" "yes"
 ifeq ($(shell which sassc),)
 	[ -d $(SASSDIR) ] && \
@@ -115,15 +115,19 @@ $(CSS_DEST): $(LOCAL_CSS) | $(CSSDIR) check_sed
 # By default, it imports all CSS files from ocsigen-toolkit because the template
 # needs it.
 # See EXTERNAL_CSS_FILES definition in Makefile.options for more information.
-# It is executed with every run of make to be sure external CSS files are
-# up-to-date and it allows to add other external CSS files between two
-# compilation processes.
+# The files are copied again if one of them is newer than the last copy, or if
+# the list changes: .import-external-css contains the list of the last copy.
 
-$(LOCAL_STATIC_CSS)/.import-external-css: $(EXTERNAL_CSS_FILES)
-ifneq "$(EXTERNAL_CSS_FILES)" ""
+IMPORTED_CSS := $(LOCAL_STATIC_DEFAULTCSS)/.import-external-css
+ifneq "$(strip $(EXTERNAL_CSS_FILES))" "$(shell cat $(IMPORTED_CSS) 2> /dev/null)"
+.PHONY: $(IMPORTED_CSS)
+endif
+
+$(IMPORTED_CSS): $(EXTERNAL_CSS_FILES)
+ifneq "$(strip $(EXTERNAL_CSS_FILES))" ""
 	cp $(EXTERNAL_CSS_FILES) $(LOCAL_STATIC_CSS)
 endif
-	touch $(LOCAL_STATIC_CSS)/.import-external-css
+	echo "$(strip $(EXTERNAL_CSS_FILES))" > $@
 
 clean-style:
 	$(RM) $(LOCAL_CSS) $(LOCAL_CSS).map

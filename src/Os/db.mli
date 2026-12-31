@@ -164,7 +164,7 @@ module User : sig
   val verify_password : email:string -> password:string -> Types.User.id Lwt.t
   (** [verify_password ~email ~password] returns the userid if user with email
       [email] is registered with the password [password].
-      If [password] the password is wrong,
+      If the password is wrong,
       it fails with exception {!Wrong_password}.
       If user exists but account is not validated,
       it fails with exception {!Account_not_activated}.
@@ -177,7 +177,7 @@ module User : sig
   (** [verify_password_phone ~number ~password]
       returns the userid if user
       who owns [number] and whose password is [password].
-      If [password] the password is wrong,
+      If the password is wrong,
       it fails with exception {!Wrong_password}.
       If user has no password, it fails with exception {!Password_not_set}.
       If user is not found, it fails with exception {!No_such_user}.

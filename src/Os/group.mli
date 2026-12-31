@@ -35,7 +35,7 @@ exception No_such_group
 *)
 
 type id = Types.Group.id [@@deriving json]
-(** Type alias to {!Types.Group.id} to allow to use [Group.id]. *)
+(** Type alias to {!Types.Group.type-id} to allow to use [Group.id]. *)
 
 type t = Types.Group.t = {id : id; name : string; desc : string option}
 [@@deriving json]

@@ -33,7 +33,9 @@ let%shared page () =
       ; R.node counter_node_sig
       ]
   in
-  Lwt.return @@ [Ot.Pulltorefresh.make ~dragThreshold:15. ~content reload]
+  (* By default, the widget is active only in the mobile app, and the pull must
+     be 256px long (100px with this scale). *)
+  Lwt.return @@ [Ot.Pulltorefresh.make ~app_only:false ~scale:8. ~content reload]
 
 (* Service registration is done on both sides (shared section),
    so that pages can be generated from the server

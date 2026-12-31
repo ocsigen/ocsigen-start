@@ -3,7 +3,7 @@
 You can try the [online version](https://ocsigen.org/ocsigen-start/demo) and
 download
 the
-[Android application](https://play.google.com/store/apps/details?id=com.osdemo.mobile&hl=en).
+[Android application](https://ocsigen.org/ocsigen-start/latest/files/osdemo.apk).
 
 1. [Introduction](#introduction)
 2. [Installation](#install)

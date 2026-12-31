@@ -128,8 +128,9 @@ val disconnect : unit -> unit Lwt.t
     (session and session group), current client process (tab) and current
     request.
     Only default Eliom scopes are affected, but not user independent scopes.
-    The actions registered for session close (by {!on_close_session})
-    will be executed just before the session is actually closed.
+    The actions registered on the server with [on_pre_close_session]
+    are executed just before the session is closed, and those registered
+    with [on_post_close_session] just after.
 *)
 
 val connected_fun :
@@ -151,15 +152,9 @@ val connected_fun :
 
     Arguments [?allow] and [?deny] make possible to restrict access to some
     user groups. If access is denied, function [?deny_fun] will be called.
-    By default, it raises {!Permission denied}.
+    By default, it raises {!Permission_denied}.
 
     When called on client side, no security check is done.
-
-    If optional argument [force_unconnected] is [true],
-    it will not try to find session information, and behave as if user were
-    not connected (default is [false]). This allows to use functions
-    from module {!Current_user} in functions outside application
-    without failing.
 
     Use only one connection wrapper for each request!
 *)
@@ -183,7 +178,13 @@ val connected_wrapper :
   -> 'b Lwt.t
 (** Wrapper for server functions when you do not need userid
     (see {!connected_fun}).
-    It is recommended to use this wrapper for all your server functions! *)
+    It is recommended to use this wrapper for all your server functions!
+
+    If optional argument [force_unconnected] is [true],
+    it will not try to find session information, and behave as if user were
+    not connected (default is [false]). This allows to use functions
+    from module {!Current_user} in functions outside application
+    without failing. *)
 
 module Opt : sig
   val connected_fun :
@@ -195,9 +196,10 @@ module Opt : sig
     -> 'a
     -> 'b
     -> 'c Lwt.t
-  (** Same as {!connected_fun} but instead of failing in case the user is
-      not connected, the function given as parameter takes an [Types.User.id
-      option] for user id.
+  (** Same as {!Session.connected_fun} but instead of failing in case the
+      user is not connected, the function given as parameter takes an
+      [Types.User.id option] for user id.
+      For [force_unconnected], see {!connected_wrapper}.
   *)
 
   val connected_rpc :
@@ -208,9 +210,10 @@ module Opt : sig
     -> (Types.User.id option -> 'a -> 'b Lwt.t)
     -> 'a
     -> 'b Lwt.t
-  (** Same as {!connected_rpc} but instead of failing in case the user is
-      not connected, the function given as parameter takes an [Types.User.id
-      option] for user id.
+  (** Same as {!Session.connected_rpc} but instead of failing in case the
+      user is not connected, the function given as parameter takes an
+      [Types.User.id option] for user id.
+      For [force_unconnected], see {!connected_wrapper}.
   *)
 end
 

@@ -46,7 +46,7 @@ val add_email_handler : unit -> string -> unit Lwt.t
 exception Custom_action_link of Types.Action_link_key.info * bool
 (** Exception raised when something went wrong with an action link key. The
     action link key is given as parameter as a type
-    {!Types.actionlinkkey_info}.
+    {!Types.Action_link_key.info}.
  *)
 
 (* If true, the link corresponds to a phantom user

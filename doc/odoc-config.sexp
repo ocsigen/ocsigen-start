@@ -1,7 +1,10 @@
-; Per-package odoc configuration (read by odoc_driver, both on ocaml.org and
-; by wodoc). Declares the packages and libraries whose modules and pages the
-; manual references with the {!/package-or-library/...} path syntax, whether
-; they are dependencies or not. Those that depend on this package are in
-; x-extra-doc-deps (opam template) rather than in depends, which would make a
-; cycle.
+; Per-package odoc configuration, read by odoc_driver (on ocaml.org, and by
+; wodoc for ocsigen.org).
+; [packages]: the pages and modules of these packages can be referenced with
+; the {!/package/...} path syntax ({!/eliom/page-index}).
+; [libraries]: odoc_driver also links against the modules of these
+; libraries. The libraries of Ocsigen Start use them only through other
+; libraries, so without this, types such as [Lwt.t], [Re.Str.regexp] or
+; [Html_types.div] in the API are not links on ocaml.org.
+(libraries lwt ocsigenserver ocsigenserver.baselib re tyxml.functor unix)
 (packages eliom ocsigen-toolkit ocsigen)
