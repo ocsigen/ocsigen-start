@@ -12,6 +12,12 @@ a mobile app for iOS or Android (via {{:https://cordova.apache.org/}Cordova}).
 
 Ocsigen Start is part of the {{:https://ocsigen.org}Ocsigen project}.
 
+{%wodoc:@ class=callout%}
+
+New to Ocsigen? Start with the {{!/ocsigen/page-index}Ocsigen tutorial}.
+Its chapter {{!/ocsigen/page-start}Your first app in 5 minutes} creates an
+application from the Ocsigen Start template.
+
 {1 Demo}
 
 If you want to test the demo application before installing Ocsigen Start,

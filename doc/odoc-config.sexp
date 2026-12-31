@@ -7,4 +7,4 @@
 ; libraries, so without this, types such as [Lwt.t], [Re.Str.regexp] or
 ; [Html_types.div] in the API are not links on ocaml.org.
 (libraries lwt ocsigenserver ocsigenserver.baselib re tyxml.functor unix)
-(packages eliom ocsigen-toolkit)
+(packages eliom ocsigen-toolkit ocsigen)

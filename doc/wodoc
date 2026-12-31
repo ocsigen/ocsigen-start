@@ -33,4 +33,5 @@
   (tyxml           tyxml           subdir)
   (lwt             lwt             subdir)
   (ocsipersist     ocsipersist     subdir)
-  (reactiveData    reactiveData    root))
+  (reactiveData    reactiveData    root)
+  (ocsigen         tuto            root))
