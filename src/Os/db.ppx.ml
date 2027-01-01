@@ -238,6 +238,25 @@ module User = struct
         "UPDATE ocsigen_start.users SET language = $language\n\
         \         WHERE userid = $userid"]
 
+  let check_password userid password = function
+    | Some password' when snd !pwd_crypt_ref userid password password' ->
+        Lwt.return_unit
+    | Some _ -> Lwt.fail Wrong_password
+    | None -> Lwt.fail Password_not_set
+
+  let verify_password_userid ~userid ~password =
+    if password = ""
+    then Lwt.fail Empty_password
+    else
+      one without_transaction
+        (fun dbh ->
+          [%pgsql
+            dbh
+              "SELECT password FROM ocsigen_start.users WHERE userid = $userid"]
+        )
+        ~success:(check_password userid password)
+        ~fail:(Lwt.fail No_such_user)
+
   let verify_password ~email ~password =
     if password = ""
     then Lwt.fail Empty_password
@@ -256,13 +275,10 @@ module User = struct
              because we don't want the user to log in with a non-validated
              email address. For example if the sign-up form contains
              a password field. *)
-          match password' with
-          | Some password' when snd !pwd_crypt_ref userid password password' ->
-              if validated
-              then Lwt.return userid
-              else Lwt.fail Account_not_activated
-          | Some _ -> Lwt.fail Wrong_password
-          | _ -> Lwt.fail Password_not_set
+          let* () = check_password userid password password' in
+          if validated
+          then Lwt.return userid
+          else Lwt.fail Account_not_activated
         )
         ~fail:(Lwt.fail No_such_user)
 
@@ -280,11 +296,8 @@ module User = struct
               \               WHERE number = $number"]
         )
         ~success:(fun (userid, password') ->
-          match password' with
-          | Some password' when snd !pwd_crypt_ref userid password password' ->
-              Lwt.return userid
-          | Some _ -> Lwt.fail Wrong_password
-          | _ -> Lwt.fail Password_not_set
+          let* () = check_password userid password password' in
+          Lwt.return userid
         )
         ~fail:(Lwt.fail No_such_user)
 

@@ -146,6 +146,17 @@ val verify_password : email:string -> password:string -> Types.User.id Lwt.t
     If user is not found, it fails with exception {!Db.No_such_user}.
     If password is empty, it fails with exception {!Db.Empty_password}. *)
 
+val verify_password_userid :
+  userid:Types.User.id -> password:string -> unit Lwt.t
+(** [verify_password_userid ~userid ~password] returns if [password] is the
+    password of the user with ID [userid]. It works for all the users, even
+    without any email or phone number.
+    If the password is wrong,
+    it fails with exception {!Db.Wrong_password}.
+    If user has no password, it fails with exception {!Db.Password_not_set}.
+    If user is not found, it fails with exception {!Db.No_such_user}.
+    If password is empty, it fails with exception {!Db.Empty_password}. *)
+
 val user_of_userid : Types.User.id -> Types.User.t Lwt.t
 (** [user_of_userid userid] returns the information about the user with ID
     [userid].

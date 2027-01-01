@@ -1,4 +1,6 @@
 ===== dev =====
+* New function Os.User.verify_password_userid, for all accounts, even without an
+  email.
 * New function Os.Session.disconnect_others: closes the other sessions of the
   current user.
 * Os.Session.disconnect_all: a browser that sent a request at the same time could
