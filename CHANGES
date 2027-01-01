@@ -1,4 +1,12 @@
 ===== dev =====
+* Os.Connect_phone: the codes sent by SMS have 6 digits instead of 4. A code
+  works once, for 10 minutes, and is cancelled after 3 wrong attempts. At most
+  10 SMS a day are sent to a number: this needs the new ocsigen_start.sql (see
+  the manual). No code is sent until the database is updated.
+  The functions confirm_code, confirm_code_extra, confirm_code_signup,
+  confirm_code_signup_no_connect and confirm_code_recovery now return a
+  result, with the new type code_error. After a wrong code, the popup of
+  Os.Handlers stays open to try again.
 * New function Os.User.delete. It needs the new ocsigen_start.sql (see the
   manual): the foreign keys to ocsigen_start.users now delete the emails,
   phone numbers, activation links and memberships of the user, and the

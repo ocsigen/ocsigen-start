@@ -408,40 +408,91 @@ let%rpc add_email_rpc (email : string) : unit Lwt.t = add_email_handler () email
 let%client add_email_handler () = add_email_rpc
 let%shared _ = Comet.__link (* to make sure os_comet is linked *)
 
+(* The popup stays open until [f] returns [`Close], or until the user closes it.
+   Then [input_popup] returns. *)
 let%client input_popup ?(button_label = "OK") f =
-  let w, u = Lwt.wait () in
+  let closed, close_resolver = Lwt.wait () in
+  let onclose () =
+    if Lwt.is_sleeping closed then Lwt.wakeup close_resolver ();
+    Lwt.return_unit
+  in
   let content close =
     let open Eliom.Content.Html in
     let button = D.button ~a:[D.a_class ["button"]] [D.txt button_label] in
-    let inp =
-      let f code =
-        let* () = close () in
-        Lwt.wakeup u (); f code
-      in
-      Lib.lwt_bound_input_enter ~button f
+    let input = D.Raw.input () in
+    let submit text =
+      let* result = f text in
+      match result with
+      | `Close next ->
+          let* () = close () in
+          next ()
+      | `Refused ->
+          (To_dom.of_input input)##.value := Js_of_ocaml.Js.string "";
+          Lwt.return_unit
+      | `Retry -> Lwt.return_unit
     in
-    Lwt.return (D.div [button; inp])
+    (* A double click, or the button and the Enter key, must not send the same
+       input twice: one at a time, and the input is empty once refused. *)
+    let running = ref false in
+    let submit_once text =
+      if !running || text = ""
+      then Lwt.return_unit
+      else (
+        running := true;
+        Lwt.finalize
+          (fun () -> submit text)
+          (fun () ->
+            running := false;
+            Lwt.return_unit
+          )
+      )
+    in
+    Lib.lwt_bind_input_enter ~button input submit_once;
+    Lwt.return (D.div [button; input])
   in
-  let* _ = Ot.Popup.popup ~close_button:[Icons.F.close ()] content in
-  w
+  let* _ = Ot.Popup.popup ~close_button:[Icons.F.close ()] ~onclose content in
+  closed
 
 let%client confirm_code_popup ~dest f =
-  input_popup @@ fun code ->
-  let* b = f code in
-  if b
-  then
-    let service =
-      match dest with
-      | `Settings -> Services.settings_service ()
-      | `Main -> Some Services.main_service
-    in
-    match service with
-    | Some service -> Eliom.Client.change_page ~service () ()
-    | None -> Lwt.fail_with "confirm_popup: settings service unknown"
-  else (
-    Msg.msg ~level:`Err ~duration:2. "Wrong SMS activation code";
+  let error message =
+    Msg.msg ~level:`Err ~duration:2. message;
     Lwt.return_unit
-  )
+  in
+  let change_page () =
+    let service =
+      match dest, Services.settings_service () with
+      | `Settings, Some service -> service
+      | `Settings, None | `Main, _ -> Services.main_service
+    in
+    Eliom.Client.change_page ~service () ()
+  in
+  input_popup @@ fun code ->
+  Lwt.catch
+    (fun () ->
+      let* result = f code in
+      match result with
+      | Ok () -> Lwt.return (`Close change_page)
+      | Error `Wrong_code ->
+          let* () = error "Wrong SMS activation code" in
+          Lwt.return `Refused
+      | Error `No_code ->
+          Lwt.return
+            (`Close
+               (fun () ->
+                 error "This code is no longer valid. Ask for a new one."
+               )
+            )
+      | Error `Ownership ->
+          Lwt.return
+            (`Close (fun () -> error "This phone number can no longer be used."))
+    )
+    (fun exn ->
+      Logs.err (fun fmt ->
+          fmt "Cannot confirm the code: %s" (Printexc.to_string exn)
+      );
+      let* () = error "The code could not be checked. Please try again." in
+      Lwt.return `Retry
+    )
 
 (* We only need confirm_code_*_service to implement the activation
    UI. Assuming normal user behavior, we will only ever call them via
@@ -456,15 +507,24 @@ let%server confirm_code_signup_handler = confirm_code_handler
 let%server confirm_code_extra_handler = confirm_code_handler
 let%server confirm_code_recovery_handler = confirm_code_handler
 
+let%client sms_error error =
+  ( match error with
+  | `Limit ->
+      Msg.msg ~level:`Err ~duration:4.
+        "Too many SMS for this number. Please try again tomorrow."
+  | `Unknown | `Send | `Invalid_number | `Ownership ->
+      Msg.msg ~level:`Err ~duration:2. "SMS error"
+  );
+  Lwt.return_unit
+
 let%client request_activation_code_wrapper number f =
   Lwt.bind (Connect_phone.request_code number) (function
     | Ok () -> f ()
     | Error `Ownership ->
         Msg.msg ~level:`Err ~duration:2. "Phone taken";
         Lwt.return_unit
-    | Error (`Unknown | `Send | `Limit | `Invalid_number) ->
-        Msg.msg ~level:`Err ~duration:2. "SMS error";
-        Lwt.return_unit
+    | Error ((`Unknown | `Send | `Limit | `Invalid_number) as error) ->
+        sms_error error
   )
 
 let%client confirm_code_signup_handler
@@ -481,7 +541,5 @@ let%client confirm_code_recovery_handler () number =
   Lwt.bind (Connect_phone.request_recovery_code number) (function
     | Ok () ->
         confirm_code_popup ~dest:`Settings Connect_phone.confirm_code_recovery
-    | Error (`Unknown | `Send | `Limit | _) ->
-        Msg.msg ~level:`Err ~duration:2. "SMS error";
-        Lwt.return ()
+    | Error error -> sms_error error
   )

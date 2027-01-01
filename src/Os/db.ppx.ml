@@ -565,4 +565,24 @@ module Phone = struct
     without_transaction @@ fun dbh ->
     [%pgsql
       dbh "SELECT number FROM ocsigen_start.phones WHERE userid = $userid"]
+
+  let count_sms ~max_per_day number =
+    without_transaction @@ fun dbh ->
+    let* () =
+      [%pgsql
+        dbh
+          "DELETE FROM ocsigen_start.phone_sms\n\
+          \           WHERE since <= now() - interval '1 day'"]
+    in
+    (* One query, so that simultaneous requests cannot exceed the limit *)
+    let* l =
+      [%pgsql
+        dbh
+          "INSERT INTO ocsigen_start.phone_sms AS counter (number)\n\
+          \           VALUES ($number)\n\
+          \           ON CONFLICT (number) DO UPDATE SET sent = counter.sent + 1\n\
+          \             WHERE counter.sent < $max_per_day\n\
+          \           RETURNING 0"]
+    in
+    Lwt.return (match l with [_] -> true | _ -> false)
 end
