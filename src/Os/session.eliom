@@ -135,7 +135,12 @@ let set_warn_connection_change, warn_connection_changed =
   (fun f -> r := f), fun state -> !r state; Lwt.return_unit
 
 let disconnect_all
-    ?sitedata ?userid ?(user_indep = true) ?(with_restart = true) () =
+    ?sitedata
+    ?userid
+    ?(user_indep = true)
+    ?(forget = false)
+    ?(with_restart = true)
+    () =
   let close_my_sessions = userid = None in
   let* () =
     if close_my_sessions then pre_close_session_action () else Lwt.return_unit
@@ -151,8 +156,8 @@ let disconnect_all
   match userid with
   | None -> Lwt.return_unit
   | Some userid ->
-      (* We do not close the group, as it may contain user data.
-       We close all sessions from group instead. *)
+      (* We close the group only to forget the user, as it may contain user
+         data. Otherwise, we close all sessions from group instead. *)
       let group_name = Int64.to_string userid in
       let states =
         [ Eliom.State.Ext.volatile_data_group_state
@@ -203,6 +208,14 @@ let disconnect_all
             Eliom.State.Ext.discard_state ?sitedata ~state ()
           )
           states
+      in
+      let* () =
+        if forget
+        then
+          Lwt_list.iter_s
+            (fun state -> Eliom.State.Ext.discard_state ?sitedata ~state ())
+            states
+        else Lwt.return_unit
       in
       let* () =
         if close_my_sessions
