@@ -60,14 +60,20 @@ jobs:
         # 404 for superseded package versions.
         run: sudo apt-get update
 
-      - name: Set up PostgreSQL and md5sum (macOS)
+      # Without it, the test of Os.Uploader is skipped.
+      - name: Install ImageMagick (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y imagemagick
+
+      - name: Set up PostgreSQL, md5sum and ImageMagick (macOS)
         if: runner.os == 'macOS'
         # The generated project's Makefile.db needs psql and pg_ctl:
         # postgresql@17 provides them. The formula is keg-only, so its bin
         # directory has to be added to the PATH. Its Makefiles also need
         # md5sum. (The Ubuntu runner ships PostgreSQL and md5sum.)
+        # The test of Os.Uploader needs ImageMagick.
         run: |
-          brew install postgresql@17 md5sha1sum
+          brew install postgresql@17 md5sha1sum imagemagick
           echo "$(brew --prefix postgresql@17)/bin" >> "$GITHUB_PATH"
 
       # The version comes from the opam file: the generated project requires
