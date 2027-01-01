@@ -135,6 +135,14 @@ let execute ?(stdout = Filename.null) command arguments =
   let command = Filename.quote_command command arguments ~stdout in
   if Sys.command command <> 0 then failwith command
 
+(* Ocsigen Server only logs an exception raised during [exit]: the program would
+   not end *)
+let at_exit f =
+  at_exit (fun () ->
+      try f ()
+      with Failure message | Sys_error message -> prerr_endline message
+  )
+
 (* Where the programs of the PostgreSQL server are. Debian does not put them in
    PATH, and can have the client only, or several versions. *)
 let postgresql_directory () =
@@ -239,6 +247,8 @@ let rec remove path =
   )
   else Sys.remove path
 
+let max_duration = 300. (* seconds *)
+
 let run_with_postgresql programs test =
   let sql =
     Filename.concat (Sys.getcwd ()) "../template.distillery/ocsigen_start.sql"
@@ -268,7 +278,7 @@ let run_with_postgresql programs test =
             let* () =
               Lwt_unix.with_timeout 20. (fun () -> wait_for_server socket)
             in
-            test ()
+            Lwt_unix.with_timeout max_duration test
           )
           (fun exn ->
             has_failed := true;
