@@ -85,7 +85,11 @@ val confirm_code_signup_handler :
 (** [confirm_code_signup_handler () (first_name, (last_name, (pass,
     number)))] sends a verification code to [number], displays a popup
     for confirming the code, and creates the account if all goes
-    well. *)
+    well.
+
+    This handler and the next two choose the next page themselves. Register
+    them with [Eliom.Registration.Action.register ~options:`NoReload]:
+    otherwise, the page is loaded again, which hides their messages. *)
 
 val confirm_code_extra_handler : unit -> string -> unit Lwt.t
 (** [confirm_code_extra_handler () number] is like

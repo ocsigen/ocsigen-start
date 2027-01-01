@@ -7,6 +7,15 @@
   confirm_code_signup_no_connect and confirm_code_recovery now return a
   result, with the new type code_error. After a wrong code, the popup of
   Os.Handlers stays open to try again.
+* Template: the services of Os.Services.confirm_code_* are registered with
+  ~options:`NoReload, as their handlers choose the next page. Without it, the
+  page is loaded again: this hides the error messages, and can replace the
+  next page. Do the same change in your application (file
+  PROJECT_NAME_phone_connect.eliom).
+* Template: Os.Services.register_settings_service is called on the client too.
+  The user now arrives on the settings page after adding a phone number or
+  recovering an account by SMS. In your application, do it in
+  PROJECT_NAME_services.eliom. Otherwise the main page is displayed.
 * New function Os.User.delete. It needs the new ocsigen_start.sql (see the
   manual): the foreign keys to ocsigen_start.users now delete the emails,
   phone numbers, activation links and memberships of the user, and the
