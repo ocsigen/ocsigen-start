@@ -344,6 +344,12 @@ a.os-page-header-app-name {
             background-color: $main-color-dark;
         }
     }
+    button.os-delete-account {
+        margin-top: 32px;
+        &, &:hover {
+            background-color: $danger-color;
+        }
+    }
     input[type="text"], input[type="password"],
     input[type="email"], input[type="tel"] {
         width: 100%;
@@ -629,6 +635,20 @@ a.os-page-header-app-name {
 }
 .ot-popup-content {
     padding: 0;
+}
+.ot-popup-yes, .ot-popup-no {
+    margin: 16px 8px 0 0;
+    padding: 8px 20px;
+    border: 1px solid $border-color;
+    border-radius: $radius;
+    background-color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+.ot-popup-yes {
+    border-color: $main-color;
+    background-color: $main-color;
+    color: white;
 }
 .ot-popup-background {
     background-color: rgba(15, 23, 42, 0.5);

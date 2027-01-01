@@ -134,6 +134,52 @@ let%shared select_language_form select_language_name =
       D.Form.string
   ]
 
+(* Delete the account of the user, with their picture. The rows of the
+   application that reference the user must be deleted too: see
+   %%%PROJECT_NAME%%%.sql. *)
+let%server delete_avatar user =
+  match Os.User.avatar_of_user user with
+  | None -> Lwt.return_unit
+  | Some avatar -> (
+    try%lwt
+      Lwt_unix.unlink
+        (String.concat Filename.dir_sep
+           (!%%%MODULE_NAME%%%_config.avatar_dir @ [avatar])
+        )
+    with Unix.Unix_error (Unix.ENOENT, _, _) -> Lwt.return_unit
+  )
+
+let%rpc delete_account myid () : unit Lwt.t =
+  let%lwt user = Os.User.user_of_userid myid in
+  let%lwt () = Os.User.delete myid in
+  let%lwt () = Os.Session.disconnect_all ~forget:true () in
+  delete_avatar user
+
+let%shared delete_account_button () =
+  let open Eliom.Content.Html in
+  let button =
+    D.button
+      ~a:[D.a_class ["button"; "os-delete-account"]]
+      [D.txt [%i18n S.delete_account]]
+  in
+  ignore
+    [%client
+      ( Lwt.async (fun () ->
+            Lwt_js_events.clicks (Eliom.Content.Html.To_dom.of_element ~%button)
+              (fun _ _ ->
+                let%lwt confirmed =
+                  let open Eliom.Content.Html.F in
+                  Ot.Popup.confirm
+                    [p [%i18n delete_account_question]]
+                    [%i18n delete_account] [%i18n cancel]
+                in
+                if confirmed then delete_account () else Lwt.return_unit
+            )
+        )
+        : unit
+      )];
+  button
+
 let%shared settings_content () =
   let%lwt emails = get_emails () in
   let%lwt emails = ul_of_emails emails in
@@ -166,5 +212,6 @@ let%shared settings_content () =
            ; div ~a:[a_class ["os-emails"]] [emails]
            ; Form.post_form ~service:Os.Services.update_language_service
                select_language_form ()
+           ; delete_account_button ()
            ]
        ]
