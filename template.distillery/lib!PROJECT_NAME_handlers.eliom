@@ -11,7 +11,8 @@ let upload_user_avatar_handler myid () ((), (cropping, photo)) =
       (List.tl !%%%MODULE_NAME%%%_config.avatar_dir)
   in
   let%lwt avatar =
-    Os.Uploader.record_image avatar_dir ~ratio:1. ?cropping photo
+    Os.Uploader.record_image avatar_dir ~ratio:1. ~max_size:(512, 512) ?cropping
+      photo
   in
   let%lwt user = Os.User.user_of_userid myid in
   let old_avatar = Os.User.avatar_of_user user in
