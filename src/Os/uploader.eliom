@@ -116,6 +116,14 @@ let%server resize_image ~src ?(dst = src) ~width ~height () =
       [|"-define"; Printf.sprintf "jpeg:size=%dx%d" (2 * width) (2 * height)|]
     [|"-resize"; Printf.sprintf "%dx%d!" width height|]
 
+let%server shrink (width, height) =
+  [|"-resize"; Printf.sprintf "%dx%d>" width height|]
+
+let%server shrink_image ~src ?(dst = src) ~max_size () =
+  convert ~src ~dst
+    ~error:(fun status -> Error_while_resizing status)
+    (shrink max_size)
+
 (* Once the picture is turned *)
 let%server get_image_size file =
   let* source = source file in
@@ -142,7 +150,8 @@ let%server with_ratio ratio (width, height) =
   in
   min width (scale ratio height), min height (scale (1. /. ratio) width)
 
-let%server crop_image ~src ?(dst = src) ?ratio ~top ~right ~bottom ~left () =
+let%server crop_image
+    ~src ?(dst = src) ?ratio ?max_size ~top ~right ~bottom ~left () =
   let* src_width, src_height = get_image_size src in
   let left = pixels left src_width and top = pixels top src_height in
   let width = src_width - left - pixels right src_width in
@@ -156,25 +165,26 @@ let%server crop_image ~src ?(dst = src) ?ratio ~top ~right ~bottom ~left () =
   else
     convert ~src ~dst
       ~error:(fun status -> Error_while_cropping status)
-      [|"-crop"; Printf.sprintf "%dx%d+%d+%d" width height left top; "+repage"|]
+      (Array.append
+         [| "-crop"
+          ; Printf.sprintf "%dx%d+%d+%d" width height left top
+          ; "+repage"
+         |]
+         (Option.fold max_size ~none:[||] ~some:shrink)
+      )
 
-let%server record_image directory ?ratio ?cropping file =
-  let make_file_saver cp () =
-    let new_filename () =
-      Ocsigen_base.Lib.make_cryptographic_safe_string ()
-      |> String.map (function '+' -> '-' | '/' -> '_' | c -> c)
-    in
-    fun file_info ->
-      let fname = new_filename () in
-      let fpath = directory ^ "/" ^ fname in
-      let* () = cp (Eliom.Request_info.get_tmp_filename file_info) fpath in
-      Lwt.return fname
+let%server record_image directory ?ratio ?cropping ?max_size file =
+  let src = Eliom.Request_info.get_tmp_filename file in
+  let name =
+    Ocsigen_base.Lib.make_cryptographic_safe_string ()
+    |> String.map (function '+' -> '-' | '/' -> '_' | c -> c)
   in
-  let cp =
-    match cropping with
-    | Some (top, right, bottom, left) ->
-        fun src dst -> crop_image ~src ~dst ?ratio ~top ~right ~bottom ~left ()
-    | None -> Lwt_unix.link
+  let dst = directory ^ "/" ^ name in
+  let* () =
+    match cropping, max_size with
+    | Some (top, right, bottom, left), _ ->
+        crop_image ~src ~dst ?ratio ?max_size ~top ~right ~bottom ~left ()
+    | None, Some max_size -> shrink_image ~src ~dst ~max_size ()
+    | None, None -> Lwt_unix.link src dst
   in
-  let file_saver = make_file_saver cp () in
-  file_saver file
+  Lwt.return name

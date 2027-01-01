@@ -229,7 +229,8 @@ connection forms, etc.
   functions for creating password forms and other common UI elements
   appearing in applications and for managing the user connection box.
 - {!Os.Uploader}:
-  ImageMagick-based tools for manipulating avatars.
+  ImageMagick-based tools to crop and reduce the pictures that users send,
+  such as avatars.
 
 {2 Users and groups}
 

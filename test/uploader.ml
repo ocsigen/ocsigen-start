@@ -76,11 +76,26 @@ let crop directory (name, ratio, (top, right, bottom, left)) =
   in
   Lwt_io.printlf "%s: %s" name result
 
+let shrink directory max_size =
+  let dst = Filename.concat directory "shrunk" in
+  let* () = Os.Uploader.shrink_image ~src:turned ~dst ~max_size () in
+  let* width = Os.Uploader.get_image_width dst in
+  let* height = Os.Uploader.get_image_height dst in
+  let* contents = Lwt_io.with_file ~mode:Lwt_io.input dst Lwt_io.read in
+  let metadata = Str.regexp_string "SECRET-GPS" in
+  let has_metadata =
+    try Str.search_forward metadata contents 0 >= 0 with Not_found -> false
+  in
+  let max_width, max_height = max_size in
+  Lwt_io.printlf "at most %dx%d: %dx%d, metadata: %b" max_width max_height width
+    height has_metadata
+
 let () =
   Lwt_main.run
     (Lwt_io.with_temp_dir (fun directory ->
          let* () = formats directory in
          let* () = show_size () in
+         let* () = Lwt_list.iter_s (shrink directory) [100, 100; 1000, 1000] in
          Lwt_list.iter_s (crop directory)
            [ "all", None, (0., 0., 0., 0.)
            ; "without the top", None, (25., 0., 25., 0.)
