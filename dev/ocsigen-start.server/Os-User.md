@@ -37,6 +37,31 @@ val to_json : Buffer.t -> t -> unit
 val json : t Deriving_Json.t
 ```
 ```ocaml
+type current_password_error = [ 
+  | `Current_password_needed
+  | `Wrong_password
+ ]
+```
+Why a sensitive action is refused: the current password is not given (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)), or not the right one
+
+```ocaml
+type password_error = [ 
+  | `Passwords_do_not_match
+  | `Empty_password
+  | current_password_error
+ ]
+```
+Why a password has not been changed. ``Passwords_do_not_match` means that the confirmation is not the same.
+
+```ocaml
+type add_email_error = [ 
+  | `Email_already_exists
+  | current_password_error
+ ]
+```
+Why an email has not been added to an account
+
+```ocaml
 exception Already_exists of Types.User.id
 ```
 Exception used if an user already exists. The parameter is the userid of the existing user.
@@ -158,6 +183,14 @@ val verify_password : email:string -> password:string -> Types.User.id Lwt.t
 `verify_password ~email ~password` returns the userid if user with email `email` is registered with the password `password`. If the password is wrong, it fails with exception [`Db.Wrong_password`](./Os-Db.md#exception-Wrong_password). If user exists but account is not validated, it fails with exception [`Db.Account_not_activated`](./Os-Db.md#exception-Account_not_activated). If user has no password, it fails with exception [`Db.Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`Db.No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Db.Empty_password`](./Os-Db.md#exception-Empty_password).
 
 ```ocaml
+val verify_password_userid : 
+  userid:Types.User.id ->
+  password:string ->
+  unit Lwt.t
+```
+`verify_password_userid ~userid ~password` returns if `password` is the password of the user with ID `userid`. It works for all the users, even without any email or phone number. If the password is wrong, it fails with exception [`Db.Wrong_password`](./Os-Db.md#exception-Wrong_password). If user has no password, it fails with exception [`Db.Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`Db.No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Db.Empty_password`](./Os-Db.md#exception-Empty_password).
+
+```ocaml
 val user_of_userid : Types.User.id -> Types.User.t Lwt.t
 ```
 `user_of_userid userid` returns the information about the user with ID `userid`.
@@ -225,17 +258,17 @@ val update :
   Types.User.id ->
   unit Lwt.t
 ```
-`update ?password ?avatar ?language ~firstname ~lastname userid` update the given information of the user with ID `userid`. Only given information are updated.
+`update ?password ?avatar ?language ~firstname ~lastname userid` update the given information of the user with ID `userid`. Only given information are updated. To change the password of the current user, prefer [`Current_user.update_password`](./Os-Current_user.md#val-update_password): here, nothing is checked, and the sessions stay open.
 
 ```ocaml
 val update' : ?password:string -> Types.User.t -> unit Lwt.t
 ```
-Another version of `update` using a type [`Types.User.t`](./Os-Types-User.md#type-t) instead of label.
+Another version of [`update`](./#val-update) using a type [`Types.User.t`](./Os-Types-User.md#type-t) instead of label.
 
 ```ocaml
 val update_password : userid:Types.User.id -> password:string -> unit Lwt.t
 ```
-`update_password ~userid ~password` updates the password only. `password` must not be hashed: it is done by the function `f_crypt` of the tuple [`Db.pwd_crypt_ref`](./Os-Db.md#val-pwd_crypt_ref).
+`update_password ~userid ~password` updates the password only. `password` must not be hashed: it is done by the function `f_crypt` of the tuple [`Db.pwd_crypt_ref`](./Os-Db.md#val-pwd_crypt_ref). For the current user, prefer [`Current_user.update_password`](./Os-Current_user.md#val-update_password): here, nothing is checked, and the sessions stay open.
 
 ```ocaml
 val update_avatar : userid:Types.User.id -> avatar:string -> unit Lwt.t

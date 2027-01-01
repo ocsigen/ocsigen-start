@@ -90,6 +90,11 @@ Close all sessions of current user (or `userid` if present). If `?user_indep` is
 - `?with_restart` must be `false`
 - you must provide the extra parameter `?sitedata`, that you can get by calling `Eliom.Request_info.get_sitedata` during the initialisation phase of the Eliom module.
 ```ocaml
+val disconnect_others : ?user_indep:bool -> unit -> unit Lwt.t
+```
+Close all the sessions of the current user, except the one of the current request. Call it for example when the password has changed. If `?user_indep` is `true` (default), will also affect `user_indep_session_scope` in the other browsers. The actions registered with `on_pre_close_session` and `on_post_close_session` are not executed: they are for the session of the current request.
+
+```ocaml
 val disconnect : unit -> unit Lwt.t
 ```
 Close a session by discarding server side states for current browser (session and session group), current client process (tab) and current request. Only default Eliom scopes are affected, but not user independent scopes. The actions registered on the server with `on_pre_close_session` are executed just before the session is closed, and those registered with `on_post_close_session` just after.

@@ -144,7 +144,26 @@ A GET service for action link keys. See [`Handlers.action_link_handler`](./Os-Ha
 ```ocaml
 val set_password_service : 
   (unit,
-    string * string,
+    string option * (string * string),
+    Eliom.Service.post,
+    Eliom.Service.non_att,
+    Eliom.Service.co,
+    Eliom.Service.non_ext,
+    Eliom.Service.reg,
+    [ `WithoutSuffix ],
+    unit,
+    [ `One of string ] Eliom.Parameter.param_name
+    * ([ `One of string ] Eliom.Parameter.param_name
+       * [ `One of string ] Eliom.Parameter.param_name),
+    Eliom.Service.non_ocaml)
+    Eliom.Service.t
+```
+A POST service to update the password. The parameters are the current password, if it is needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)), then the new one and its confirmation. See [`Handlers.set_password_handler`](./Os-Handlers.md#val-set_password_handler) for a default handler.
+
+```ocaml
+val add_email_service : 
+  (unit,
+    string * string option,
     Eliom.Service.post,
     Eliom.Service.non_att,
     Eliom.Service.co,
@@ -157,24 +176,7 @@ val set_password_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A POST service to update the password. An update password action is associated with the confirmation password. See `Handlers.set_password_handler` (server side) for a default handler.
-
-```ocaml
-val add_email_service : 
-  (unit,
-    string,
-    Eliom.Service.post,
-    Eliom.Service.non_att,
-    Eliom.Service.co,
-    Eliom.Service.non_ext,
-    Eliom.Service.reg,
-    [ `WithoutSuffix ],
-    unit,
-    [ `One of string ] Eliom.Parameter.param_name,
-    Eliom.Service.non_ocaml)
-    Eliom.Service.t
-```
-A POST service to add an email to a user. See [`Handlers.add_email_handler`](./Os-Handlers.md#val-add_email_handler) for a default handler.
+A POST service to add an email to a user. The parameters are the email and the current password, if it is needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)). See [`Handlers.add_email_handler`](./Os-Handlers.md#val-add_email_handler) for a default handler.
 
 ```ocaml
 val update_language_service : 
@@ -216,7 +218,7 @@ Confirm SMS activation code and (if valid) register new user.
 ```ocaml
 val confirm_code_extra_service : 
   (unit,
-    string,
+    string * string option,
     Eliom.Service.post,
     Eliom.Service.non_att,
     Eliom.Service.co,
@@ -224,11 +226,12 @@ val confirm_code_extra_service :
     Eliom.Service.reg,
     [ `WithoutSuffix ],
     unit,
-    [ `One of string ] Eliom.Parameter.param_name,
+    [ `One of string ] Eliom.Parameter.param_name
+    * [ `One of string ] Eliom.Parameter.param_name,
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-Confirm SMS activation code and (if valid) add new phone number to user's account.
+Confirm SMS activation code and (if valid) add new phone number to user's account. The parameters are the number and the current password, if it is needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)).
 
 ```ocaml
 val confirm_code_recovery_service : 

@@ -26,3 +26,8 @@ val delete : int64 -> string -> unit Lwt.t
 val get_list : int64 -> string list Lwt.t
 ```
 `get_list userid` returns the list of number associated to the user.
+
+```ocaml
+val count_sms : max_per_day:int32 -> string -> bool Lwt.t
+```
+`count_sms ~max_per_day number` counts one more SMS for `number`, if it got less than `max_per_day`. Returns `false` otherwise. The count starts again one day after the first SMS. Two ways to write the same number are two numbers here.

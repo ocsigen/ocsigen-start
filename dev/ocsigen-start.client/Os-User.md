@@ -35,6 +35,31 @@ val to_json : Buffer.t -> t -> unit
 val json : t Deriving_Json.t
 ```
 ```ocaml
+type current_password_error = [ 
+  | `Current_password_needed
+  | `Wrong_password
+ ]
+```
+Why a sensitive action is refused: the current password is not given (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)), or not the right one
+
+```ocaml
+type password_error = [ 
+  | `Passwords_do_not_match
+  | `Empty_password
+  | current_password_error
+ ]
+```
+Why a password has not been changed. ``Passwords_do_not_match` means that the confirmation is not the same.
+
+```ocaml
+type add_email_error = [ 
+  | `Email_already_exists
+  | current_password_error
+ ]
+```
+Why an email has not been added to an account
+
+```ocaml
 val userid_of_user : Types.User.t -> Types.User.id
 ```
 `userid_of_user user` returns the userid of the user `user`.

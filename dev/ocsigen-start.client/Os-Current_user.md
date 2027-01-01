@@ -41,5 +41,10 @@ val update_language : string -> unit Lwt.t
 `update_language language` updates the language of the current user. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
 
 ```ocaml
+val needs_current_password : unit -> bool Lwt.t
+```
+`needs_current_password ()` tells whether the current user must give their current password to choose a new one, or for another sensitive action like adding an email to their account. It is `false` if they have no password yet, or if they have just recovered their account by email or SMS (see `allow_new_password`, server side). If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
+
+```ocaml
 val me : current_user ref
 ```

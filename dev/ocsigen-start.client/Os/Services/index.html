@@ -322,7 +322,21 @@
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_ocaml">Eliom.Service.non_ocaml</a>)</span>
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A GET service for action link keys. See <a href="../Handlers/index.html#val-action_link_handler"><code>Handlers.action_link_handler</code></a> for a default handler and <a href="../Types/Action_link_key/index.html#type-info"><code>Types.Action_link_key.info</code></a> for the information attached to an action link key.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-set_password_service"><code><span><span class="keyword">val</span> set_password_service : 
   <span><span>(unit,
-    string * string,
+    <span>string option</span> * <span>(string * string)</span>,
+    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-post">Eliom.Service.post</a>,
+    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_att">Eliom.Service.non_att</a>,
+    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-co">Eliom.Service.co</a>,
+    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_ext">Eliom.Service.non_ext</a>,
+    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-reg">Eliom.Service.reg</a>,
+    <span>[ `WithoutSuffix ]</span>,
+    unit,
+    <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.client/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>
+    * <span>(<span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.client/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>
+       * <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.client/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>)</span>,
+    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_ocaml">Eliom.Service.non_ocaml</a>)</span>
+    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service to update the password. The parameters are the current password, if it is needed (see <a href="../Current_user/index.html#val-needs_current_password"><code>Current_user.needs_current_password</code></a>), then the new one and its confirmation. See <a href="../Handlers/index.html#val-set_password_handler"><code>Handlers.set_password_handler</code></a> for a default handler.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-add_email_service"><code><span><span class="keyword">val</span> add_email_service : 
+  <span><span>(unit,
+    string * <span>string option</span>,
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-post">Eliom.Service.post</a>,
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_att">Eliom.Service.non_att</a>,
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-co">Eliom.Service.co</a>,
@@ -333,19 +347,7 @@
     <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.client/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>
     * <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.client/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>,
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_ocaml">Eliom.Service.non_ocaml</a>)</span>
-    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service to update the password. An update password action is associated with the confirmation password. See <code>Handlers.set_password_handler</code> (server side) for a default handler.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-add_email_service"><code><span><span class="keyword">val</span> add_email_service : 
-  <span><span>(unit,
-    string,
-    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-post">Eliom.Service.post</a>,
-    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_att">Eliom.Service.non_att</a>,
-    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-co">Eliom.Service.co</a>,
-    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_ext">Eliom.Service.non_ext</a>,
-    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-reg">Eliom.Service.reg</a>,
-    <span>[ `WithoutSuffix ]</span>,
-    unit,
-    <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.client/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>,
-    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_ocaml">Eliom.Service.non_ocaml</a>)</span>
-    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service to add an email to a user. See <a href="../Handlers/index.html#val-add_email_handler"><code>Handlers.add_email_handler</code></a> for a default handler.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-update_language_service"><code><span><span class="keyword">val</span> update_language_service : 
+    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>A POST service to add an email to a user. The parameters are the email and the current password, if it is needed (see <a href="../Current_user/index.html#val-needs_current_password"><code>Current_user.needs_current_password</code></a>). See <a href="../Handlers/index.html#val-add_email_handler"><code>Handlers.add_email_handler</code></a> for a default handler.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-update_language_service"><code><span><span class="keyword">val</span> update_language_service : 
   <span><span>(unit,
     string,
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-post">Eliom.Service.post</a>,
@@ -374,7 +376,7 @@
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_ocaml">Eliom.Service.non_ocaml</a>)</span>
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>Confirm SMS activation code and (if valid) register new user.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-confirm_code_extra_service"><code><span><span class="keyword">val</span> confirm_code_extra_service : 
   <span><span>(unit,
-    string,
+    string * <span>string option</span>,
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-post">Eliom.Service.post</a>,
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_att">Eliom.Service.non_att</a>,
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-co">Eliom.Service.co</a>,
@@ -382,9 +384,10 @@
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-reg">Eliom.Service.reg</a>,
     <span>[ `WithoutSuffix ]</span>,
     unit,
-    <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.client/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>,
+    <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.client/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>
+    * <span><span>[ <span>`One of string</span> ]</span> <a href="../../../../../eliom/dev/eliom.client/Eliom/Parameter/index.html#type-param_name">Eliom.Parameter.param_name</a></span>,
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-non_ocaml">Eliom.Service.non_ocaml</a>)</span>
-    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>Confirm SMS activation code and (if valid) add new phone number to user's account.</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-confirm_code_recovery_service"><code><span><span class="keyword">val</span> confirm_code_recovery_service : 
+    <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-t">Eliom.Service.t</a></span></span></code></div><div class="spec-doc"><p>Confirm SMS activation code and (if valid) add new phone number to user's account. The parameters are the number and the current password, if it is needed (see <a href="../Current_user/index.html#val-needs_current_password"><code>Current_user.needs_current_password</code></a>).</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-confirm_code_recovery_service"><code><span><span class="keyword">val</span> confirm_code_recovery_service : 
   <span><span>(unit,
     string,
     <a href="../../../../../eliom/dev/eliom.client/Eliom/Service/index.html#type-post">Eliom.Service.post</a>,

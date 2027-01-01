@@ -69,6 +69,12 @@ The template is available in multiple languages (English and French) using [ocsi
 
 To add a language, add it to `--languages` in both rules, and add a column for it to each TSV file. `--default-language` sets the default language.
 
+### Passwords
+
+Users must give their current password to choose a new one, or to add an email or a phone number to their account. They do not need it if they have no password yet, or if they have just recovered their account by email or SMS: [`Os.Current_user.needs_current_password`](./ocsigen-start.server/Os-Current_user.md#val-needs_current_password) says it. When the password changes, their other sessions are closed.
+
+If your application has its own way to recover an account, call [`Os.Current_user.allow_new_password`](./ocsigen-start.server/Os-Current_user.md#val-allow_new_password) once the users have proved who they are. Before another sensitive action, check their password with [`Os.Current_user.check_current_password`](./ocsigen-start.server/Os-Current_user.md#val-check_current_password).
+
 ### Managing e-mails
 
 The template application keeps track of users' e-mails and implements e-mail validation. For that, `sendmail` (or another mail transfer agent compatible with it) needs to be installed on the host.
@@ -92,6 +98,30 @@ Then install the opam packages that the generated project depends on, from its d
 opam install --deps-only .
 ```
 For details on creating the database and launching the application, refer to the file `README.md` of the generated project (also online for the template of [Ocsigen Start 9\.0.0](https://github.com/ocsigen/ocsigen-start/blob/9.0.0/template.distillery/README.md)).
+
+## Migrating from version 9
+
+Since version 10, the current password is needed to change the password or to add an email or a phone number (see the Passwords section above). Accept this version in `PROJECT_NAME.opam`. The compiler then shows what to adapt:
+
+- give `~needs_current_password` to [`Os.User_view.password_form`](./ocsigen-start.server/Os-User_view.md#val-password_form), with the result of [`Os.Current_user.needs_current_password`](./ocsigen-start.server/Os-Current_user.md#val-needs_current_password);
+- [`Os.Handlers.set_password_handler`](./ocsigen-start.server/Os-Handlers.md#val-set_password_handler) works on both sides and checks that the user is connected: remove your call to `Os.Session.connected_fun` and the use of `set_password_rpc`. It returns a result: display a message to the user, and register the service with `Eliom.Registration.Action`, as the message would be lost after a `Redirection`;
+- register [`Os.Handlers.set_personal_data_handler`](./ocsigen-start.server/Os-Handlers.md#val-set_personal_data_handler) directly, on both sides. It no longer replaces an existing password;
+- use [`Os.User_view.add_email_form`](./ocsigen-start.server/Os-User_view.md#val-add_email_form) with [`Os.Services.add_email_service`](./ocsigen-start.server/Os-Services.md#val-add_email_service). [`Os.Handlers.add_email_handler`](./ocsigen-start.server/Os-Handlers.md#val-add_email_handler) returns a result too. It no longer sets [`Os.User.user_already_exists`](./ocsigen-start.server/Os-User.md#val-user_already_exists);
+- if your application adds phone numbers, give the current password to [`Os.Services.confirm_code_extra_service`](./ocsigen-start.server/Os-Services.md#val-confirm_code_extra_service). Ask for it if [`Os.Current_user.needs_current_password`](./ocsigen-start.server/Os-Current_user.md#val-needs_current_password) is `true`, and give `None` otherwise;
+- if you have your own form for one of these services, add the current password.
+It cannot show everything:
+
+- [`Os.User.update_password`](./ocsigen-start.server/Os-User.md#val-update_password), [`Os.User.update`](./ocsigen-start.server/Os-User.md#val-update) and [`Os.User.update'`](./ocsigen-start.server/Os-User.md#val-update') do not check the current password. To change the password of the current user, call [`Os.Current_user.update_password`](./ocsigen-start.server/Os-Current_user.md#val-update_password) instead;
+- [`Os.Connect_phone.confirm_code`](./ocsigen-start.server/Os-Connect_phone.md#val-confirm_code), `Os.Db.Phone.add` and `Os.Db.User.add_email_to_user` do not check it either: call [`Os.Current_user.check_current_password`](./ocsigen-start.server/Os-Current_user.md#val-check_current_password) before;
+- [`Os.Connect_phone.request_code`](./ocsigen-start.server/Os-Connect_phone.md#val-request_code) is now for the sign-up only. To add a phone number, call [`Os.Connect_phone.request_code_extra`](./ocsigen-start.server/Os-Connect_phone.md#val-request_code_extra);
+- if you send your own links to recover an account, with [`Os.User.add_actionlinkkey`](./ocsigen-start.server/Os-User.md#val-add_actionlinkkey), give them the action ``PasswordReset`. With the default one, the users still need their current password.
+The link sent to an added email no longer connects the user. Those that version 9 has sent still do, and have no expiry. To remove them, with the links of this kind that your application has created:
+
+```sql
+DELETE FROM ocsigen_start.activation
+ WHERE action = 'activation' AND autoconnect AND expiry IS NULL;
+```
+See `PROJECT_NAME.eliom`, `PROJECT_NAME_settings.eliom` and `PROJECT_NAME_handlers.eliom` in a new project. The settings page also has a button for users who are connected but do not remember their password: take its texts in `PROJECT_NAME_i18n.tsv`, and its style in `os.scss`.
 
 ## Migrating from version 8
 
@@ -202,8 +232,20 @@ type sms_error_core = [
   | `Invalid_number
  ]
 ```
-To be used for signalling errors with SMS transmission
+To be used for signalling errors with SMS transmission. ``Limit`: too many SMS were sent to this number today.
 
+```ocaml
+type code_error = [ 
+  | `Wrong_code
+  | `No_code
+  | `Ownership
+ ]
+```
+Why a code is refused:
+
+- ``Wrong_code`: this is not the code, the user can try again.
+- ``No_code`: no code is expected (any more). It was wrong too many times, it has expired, it has already been used, or none was sent. The user must ask for a new one.
+- ``Ownership`: this is the code, but meanwhile another user has taken the number or, for a recovery, the number no longer belongs to a user.
 ```ocaml
 type sms_error = [ 
   | `Ownership
@@ -213,7 +255,15 @@ type sms_error = [
 ```ocaml
 val request_code : string -> (unit, sms_error) result Lwt.t
 ```
-Send a validation code for a new e-mail address (corresponds to `confirm_code_signup` and `confirm_code_extra`).
+Send a validation code for a new phone number (corresponds to `confirm_code_signup`).
+
+```ocaml
+val request_code_extra : 
+  current_password:string option ->
+  string ->
+  (unit, [ sms_error | User.current_password_error ]) result Lwt.t
+```
+Same as [`request_code`](./#val-request_code), to add a phone number to the account of the currently connected user (corresponds to `confirm_code_extra`). The password is checked with `Current_user.check_current_password`.
 
 ```ocaml
 val request_recovery_code : string -> (unit, sms_error) result Lwt.t
@@ -221,9 +271,12 @@ val request_recovery_code : string -> (unit, sms_error) result Lwt.t
 Send a validation code for recovering an existing address.
 
 ```ocaml
-val confirm_code_extra : string -> bool Lwt.t
+val confirm_code_extra : 
+  current_password:string option ->
+  string ->
+  (unit, [ code_error | User.current_password_error ]) result Lwt.t
 ```
-Confirm validation code and add extra phone to account of the currently connected user
+Confirm validation code and add extra phone to account of the currently connected user. The password is checked again.
 
 ```ocaml
 val confirm_code_signup : 
@@ -232,14 +285,14 @@ val confirm_code_signup :
   code:string ->
   password:string ->
   unit ->
-  bool Lwt.t
+  (unit, code_error) result Lwt.t
 ```
 Confirm validation code and complete sign-up with the phone number.
 
 ```ocaml
-val confirm_code_recovery : string -> bool Lwt.t
+val confirm_code_recovery : string -> (unit, code_error) result Lwt.t
 ```
-Confirm validation code and recover account. We redirect to the settings page for setting a new password.
+Confirm validation code and recover account. We redirect to the settings page for setting a new password: the current one is not needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)).
 
 ```ocaml
 val connect : 
@@ -310,6 +363,11 @@ val update_main_email : string -> unit Lwt.t
 val update_language : string -> unit Lwt.t
 ```
 `update_language language` updates the language of the current user. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
+
+```ocaml
+val needs_current_password : unit -> bool Lwt.t
+```
+`needs_current_password ()` tells whether the current user must give their current password to choose a new one, or for another sensitive action like adding an email to their account. It is `false` if they have no password yet, or if they have just recovered their account by email or SMS (see `allow_new_password`, server side). If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
 
 ```ocaml
 val me : current_user ref
@@ -458,9 +516,28 @@ val sign_up_handler : unit -> string -> unit Lwt.t
 `sign_up_handler () email` signes up an user with email `email`.
 
 ```ocaml
-val add_email_handler : unit -> string -> unit Lwt.t
+val add_email_handler : 
+  unit ->
+  (string * string option) ->
+  (unit, User.add_email_error) result Lwt.t
 ```
-`add_email_handler () email` adds a new e-mail address for the current user and sends an activation link. Eliom reference `User.user_already_exists` is set to `true` if the e-mail address already exists in database.
+`add_email_handler () (email, current_password)` adds a new e-mail address for the current user and sends an activation link, valid for 24 hours. This link does not connect the user. `current_password` can be `None` if [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password) is `false`. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
+
+```ocaml
+val set_password_handler : 
+  unit ->
+  (string option * (string * string)) ->
+  (unit, User.password_error) result Lwt.t
+```
+`set_password_handler () (current_password, (password, confirmation))` changes the password of the current user. `current_password` can be `None` if [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password) is `false`. Otherwise it must be the right one. The other sessions of the user are closed. To keep them, write your own handler with `Current_user.update_password` (server side). If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
+
+```ocaml
+val set_personal_data_handler : 
+  unit ->
+  ((string * string) * (string * string)) ->
+  unit Lwt.t
+```
+`set_personal_data_handler () ((firstname, lastname), (password, confirmation))` sets the name and the password of the current user, for example when they have just activated their account. If they already have a password, `password` must be this one, unless they are recovering their account (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)). If the data is wrong, it is put in `Msg.wrong_pdata` (server side). If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
 
 ```ocaml
 exception Custom_action_link of Types.Action_link_key.info * bool
@@ -501,20 +578,17 @@ val confirm_code_signup_handler :
 ```
 `confirm_code_signup_handler () (first_name, (last_name, (pass, number)))` sends a verification code to `number`, displays a popup for confirming the code, and creates the account if all goes well.
 
+This handler and the next two choose the next page themselves. Register them with `Eliom.Registration.Action.register ~options:`NoReload`: otherwise, the page is loaded again, which hides their messages.
+
 ```ocaml
-val confirm_code_extra_handler : unit -> string -> unit Lwt.t
+val confirm_code_extra_handler : unit -> (string * string option) -> unit Lwt.t
 ```
-`confirm_code_extra_handler () number` is like `confirm_code_signup_handler` but for adding an additional number to the account. The new phone is added to the account.
+`confirm_code_extra_handler () (number, current_password)` is like `confirm_code_signup_handler` but for adding an additional number to the account. The new phone is added to the account, if `current_password` is right, or not needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)).
 
 ```ocaml
 val confirm_code_recovery_handler : unit -> string -> unit Lwt.t
 ```
 `confirm_code_recovery_handler () number` is like `confirm_code_signup_handler` but for recovering a lost password. The user is redirected to the settings page for setting a new password.
-
-```ocaml
-val set_password_rpc : (string * string) -> unit Lwt.t
-```
-`set_password_rpc (password, confirmation_password)` is a RPC to `set_password`.
 
 ```ocaml
 val restart : ?url:string -> unit -> unit
@@ -1357,7 +1431,26 @@ A GET service for action link keys. See [`Handlers.action_link_handler`](./Os-Ha
 ```ocaml
 val set_password_service : 
   (unit,
-    string * string,
+    string option * (string * string),
+    Eliom.Service.post,
+    Eliom.Service.non_att,
+    Eliom.Service.co,
+    Eliom.Service.non_ext,
+    Eliom.Service.reg,
+    [ `WithoutSuffix ],
+    unit,
+    [ `One of string ] Eliom.Parameter.param_name
+    * ([ `One of string ] Eliom.Parameter.param_name
+       * [ `One of string ] Eliom.Parameter.param_name),
+    Eliom.Service.non_ocaml)
+    Eliom.Service.t
+```
+A POST service to update the password. The parameters are the current password, if it is needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)), then the new one and its confirmation. See [`Handlers.set_password_handler`](./Os-Handlers.md#val-set_password_handler) for a default handler.
+
+```ocaml
+val add_email_service : 
+  (unit,
+    string * string option,
     Eliom.Service.post,
     Eliom.Service.non_att,
     Eliom.Service.co,
@@ -1370,24 +1463,7 @@ val set_password_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A POST service to update the password. An update password action is associated with the confirmation password. See `Handlers.set_password_handler` (server side) for a default handler.
-
-```ocaml
-val add_email_service : 
-  (unit,
-    string,
-    Eliom.Service.post,
-    Eliom.Service.non_att,
-    Eliom.Service.co,
-    Eliom.Service.non_ext,
-    Eliom.Service.reg,
-    [ `WithoutSuffix ],
-    unit,
-    [ `One of string ] Eliom.Parameter.param_name,
-    Eliom.Service.non_ocaml)
-    Eliom.Service.t
-```
-A POST service to add an email to a user. See [`Handlers.add_email_handler`](./Os-Handlers.md#val-add_email_handler) for a default handler.
+A POST service to add an email to a user. The parameters are the email and the current password, if it is needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)). See [`Handlers.add_email_handler`](./Os-Handlers.md#val-add_email_handler) for a default handler.
 
 ```ocaml
 val update_language_service : 
@@ -1429,7 +1505,7 @@ Confirm SMS activation code and (if valid) register new user.
 ```ocaml
 val confirm_code_extra_service : 
   (unit,
-    string,
+    string * string option,
     Eliom.Service.post,
     Eliom.Service.non_att,
     Eliom.Service.co,
@@ -1437,11 +1513,12 @@ val confirm_code_extra_service :
     Eliom.Service.reg,
     [ `WithoutSuffix ],
     unit,
-    [ `One of string ] Eliom.Parameter.param_name,
+    [ `One of string ] Eliom.Parameter.param_name
+    * [ `One of string ] Eliom.Parameter.param_name,
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-Confirm SMS activation code and (if valid) add new phone number to user's account.
+Confirm SMS activation code and (if valid) add new phone number to user's account. The parameters are the number and the current password, if it is needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)).
 
 ```ocaml
 val confirm_code_recovery_service : 
@@ -1835,6 +1912,31 @@ val to_json : Buffer.t -> t -> unit
 val json : t Deriving_Json.t
 ```
 ```ocaml
+type current_password_error = [ 
+  | `Current_password_needed
+  | `Wrong_password
+ ]
+```
+Why a sensitive action is refused: the current password is not given (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)), or not the right one
+
+```ocaml
+type password_error = [ 
+  | `Passwords_do_not_match
+  | `Empty_password
+  | current_password_error
+ ]
+```
+Why a password has not been changed. ``Passwords_do_not_match` means that the confirmation is not the same.
+
+```ocaml
+type add_email_error = [ 
+  | `Email_already_exists
+  | current_password_error
+ ]
+```
+Why an email has not been added to an account
+
+```ocaml
 val userid_of_user : Types.User.t -> Types.User.id
 ```
 `userid_of_user user` returns the userid of the user `user`.
@@ -2066,11 +2168,25 @@ FIXME/IMPROVEME: use an option for the case the user has no firstname? Firstname
 
 parameter user the user.
 ```ocaml
+val add_email_form : 
+  ?a:[< Html_types.form_attrib ] Eliom.Content.Html.D.attrib list ->
+  ?a_placeholder_email:string ->
+  ?a_placeholder_current_pwd:string ->
+  ?text:string ->
+  needs_current_password:bool ->
+  unit ->
+  [> Html_types.form ] Eliom.Content.Html.D.elt
+```
+`add_email_form ~needs_current_password ()` is a form to add an email to the account of the current user, with [`Services.add_email_service`](./Os-Services.md#val-add_email_service). There is also an input for the current password if `needs_current_password` is `true`: use [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password) to know it.
+
+```ocaml
 val password_form : 
+  ?a_placeholder_current_pwd:string ->
   ?a_placeholder_pwd:string ->
   ?a_placeholder_confirmation:string ->
   ?text_send_button:string ->
   ?a:[< Html_types.form_attrib ] Eliom.Content.Html.D.attrib list ->
+  needs_current_password:bool ->
   service:
     (unit,
       'a,
@@ -2082,14 +2198,16 @@ val password_form :
       [< `WithSuffix | `WithoutSuffix ],
       'f,
       [< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name
-      * [< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name,
+      * ([< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name
+         * [< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name),
       Eliom.Service.non_ocaml)
       Eliom.Service.t ->
   unit ->
   [> Html_types.form ] Eliom.Content.Html.D.elt
 ```
-`password_form ~a ~service ()` defines a POST form with two inputs for a password form (password and password confirmation) and a send button. It also checks (client-side) if the passwords match when the send button is pressed.
+`password_form ~a ~needs_current_password ~service ()` defines a POST form to choose a new password, with its confirmation and a send button. It also checks (client-side) if the passwords match when the send button is pressed. There is also an input for the current password if `needs_current_password` is `true`. Otherwise this parameter is not sent. Use [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password) to know it.
 
+parameter a\_placeholder\_current\_pwd placeholder text for the current password.
 parameter a\_placeholder\_pwd placeholder test for the password input.
 parameter a\_placeholder\_confirmation placeholder test for the confirmation input.
 parameter text\_send\_button text for the send button.
@@ -2295,14 +2413,28 @@ type sms_error_core = [
   | `Invalid_number
  ]
 ```
-To be used for signalling errors with SMS transmission
+To be used for signalling errors with SMS transmission. ``Limit`: too many SMS were sent to this number today.
 
+```ocaml
+type code_error = [ 
+  | `Wrong_code
+  | `No_code
+  | `Ownership
+ ]
+```
+Why a code is refused:
+
+- ``Wrong_code`: this is not the code, the user can try again.
+- ``No_code`: no code is expected (any more). It was wrong too many times, it has expired, it has already been used, or none was sent. The user must ask for a new one.
+- ``Ownership`: this is the code, but meanwhile another user has taken the number or, for a recovery, the number no longer belongs to a user.
 ```ocaml
 val set_send_sms_handler : 
   (number:string -> string -> (unit, sms_error_core) result Lwt.t) ->
   unit
 ```
-`set_send_sms_handler f` registers `f` as the function to be called to send SMS messages. Used to send activation codes for connectivity by mail.
+`set_send_sms_handler f` registers `f` as the function to be called to send SMS messages. Used to send the codes that confirm a phone number.
+
+These codes have 6 digits. A code works once, for 10 minutes, in the client process that asked for it. After 3 wrong codes, it is cancelled. At most 10 codes a day can be asked for a number, by all the visitors together, even when `f` returns an error. So a visitor can use them all, and the owner of the number has to wait for the next day to recover their account by SMS: your application can also limit what each visitor asks for.
 
 ```ocaml
 val confirm_code_signup_no_connect : 
@@ -2311,14 +2443,14 @@ val confirm_code_signup_no_connect :
   code:string ->
   password:string ->
   unit ->
-  Types.User.id option Lwt.t
+  (Types.User.id, code_error) result Lwt.t
 ```
 Confirm validation code and create corresponding user.
 
 ```ocaml
-val confirm_code : Types.User.id -> string -> bool Lwt.t
+val confirm_code : Types.User.id -> string -> (unit, code_error) result Lwt.t
 ```
-Confirm validation code and add extra phone to account of the given user
+Confirm validation code and add extra phone to account of the given user. It does not check their password: call [`Current_user.check_current_password`](./Os-Current_user.md#val-check_current_password) before.
 
 ```ocaml
 type sms_error = [ 
@@ -2329,7 +2461,15 @@ type sms_error = [
 ```ocaml
 val request_code : string -> (unit, sms_error) result Lwt.t
 ```
-Send a validation code for a new e-mail address (corresponds to `confirm_code_signup` and `confirm_code_extra`).
+Send a validation code for a new phone number (corresponds to `confirm_code_signup`).
+
+```ocaml
+val request_code_extra : 
+  current_password:string option ->
+  string ->
+  (unit, [ sms_error | User.current_password_error ]) result Lwt.t
+```
+Same as [`request_code`](./#val-request_code), to add a phone number to the account of the currently connected user (corresponds to `confirm_code_extra`). The password is checked with [`Current_user.check_current_password`](./Os-Current_user.md#val-check_current_password).
 
 ```ocaml
 val request_recovery_code : string -> (unit, sms_error) result Lwt.t
@@ -2337,9 +2477,12 @@ val request_recovery_code : string -> (unit, sms_error) result Lwt.t
 Send a validation code for recovering an existing address.
 
 ```ocaml
-val confirm_code_extra : string -> bool Lwt.t
+val confirm_code_extra : 
+  current_password:string option ->
+  string ->
+  (unit, [ code_error | User.current_password_error ]) result Lwt.t
 ```
-Confirm validation code and add extra phone to account of the currently connected user
+Confirm validation code and add extra phone to account of the currently connected user. The password is checked again.
 
 ```ocaml
 val confirm_code_signup : 
@@ -2348,14 +2491,14 @@ val confirm_code_signup :
   code:string ->
   password:string ->
   unit ->
-  bool Lwt.t
+  (unit, code_error) result Lwt.t
 ```
 Confirm validation code and complete sign-up with the phone number.
 
 ```ocaml
-val confirm_code_recovery : string -> bool Lwt.t
+val confirm_code_recovery : string -> (unit, code_error) result Lwt.t
 ```
-Confirm validation code and recover account. We redirect to the settings page for setting a new password.
+Confirm validation code and recover account. We redirect to the settings page for setting a new password: the current one is not needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)).
 
 ```ocaml
 val connect : 
@@ -3096,6 +3239,11 @@ val update_language : string -> unit Lwt.t
 `update_language language` updates the language of the current user. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
 
 ```ocaml
+val needs_current_password : unit -> bool Lwt.t
+```
+`needs_current_password ()` tells whether the current user must give their current password to choose a new one, or for another sensitive action like adding an email to their account. It is `false` if they have no password yet, or if they have just recovered their account by email or SMS (see `allow_new_password`, server side). If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
+
+```ocaml
 val is_email_validated : string -> bool Lwt.t
 ```
 `is_email_validated email` returns `true` if `email` is a valided email for the current user. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected). It returns `false` in all other cases.
@@ -3104,6 +3252,27 @@ val is_email_validated : string -> bool Lwt.t
 val is_main_email : string -> bool Lwt.t
 ```
 `is_main_email email` returns `true` if `email` is the main email of the current user.
+
+```ocaml
+val check_current_password : 
+  string option ->
+  (unit, User.current_password_error) result Lwt.t
+```
+`check_current_password current_password` is `Ok ()` if `current_password` is the password of the current user, or if [`needs_current_password`](./#val-needs_current_password) is `false`. Otherwise, the error is ``Current_password_needed` (for `None`) or ``Wrong_password`. Use it before the sensitive actions of your application. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
+
+```ocaml
+val update_password : 
+  ?keep_other_sessions:bool ->
+  current_password:string option ->
+  string ->
+  (unit, [ `Empty_password | User.current_password_error ]) result Lwt.t
+```
+`update_password ~current_password password` changes the password of the current user, if `current_password` is the right one. It can be `None` when [`needs_current_password`](./#val-needs_current_password) is `false`: after the change, it is `true`. The other sessions of the user are closed, unless `?keep_other_sessions` is `true`. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
+
+```ocaml
+val allow_new_password : ?duration:float -> unit -> unit
+```
+`allow_new_password ()` lets the user of the current session choose a new password without the current one, once, in the next `duration` seconds (15 minutes by default). Until then, [`check_current_password`](./#val-check_current_password) accepts their other sensitive actions too. [`Handlers.action_link_handler`](./Os-Handlers.md#val-action_link_handler) calls it for a ``PasswordReset` link, and [`Connect_phone.confirm_code_recovery`](./Os-Connect_phone.md#val-confirm_code_recovery) after the code. Call it if you have your own way to recover an account, after [`Session.connect`](./Os-Session.md#val-connect), and only if the user has just proved who they are. Do not call it for the other action links: they only validate an email.
 
 
 ---
@@ -3935,6 +4104,11 @@ val get_list : int64 -> string list Lwt.t
 ```
 `get_list userid` returns the list of number associated to the user.
 
+```ocaml
+val count_sms : max_per_day:int32 -> string -> bool Lwt.t
+```
+`count_sms ~max_per_day number` counts one more SMS for `number`, if it got less than `max_per_day`. Returns `false` otherwise. The count starts again one day after the first SMS. Two ways to write the same number are two numbers here.
+
 
 ---
 
@@ -4050,6 +4224,14 @@ val update_language : userid:Types.User.id -> language:string -> unit Lwt.t
 val verify_password : email:string -> password:string -> Types.User.id Lwt.t
 ```
 `verify_password ~email ~password` returns the userid if user with email `email` is registered with the password `password`. If the password is wrong, it fails with exception [`Wrong_password`](./Os-Db.md#exception-Wrong_password). If user exists but account is not validated, it fails with exception [`Account_not_activated`](./Os-Db.md#exception-Account_not_activated). If user has no password, it fails with exception [`Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Empty_password`](./Os-Db.md#exception-Empty_password).
+
+```ocaml
+val verify_password_userid : 
+  userid:Types.User.id ->
+  password:string ->
+  unit Lwt.t
+```
+`verify_password_userid ~userid ~password` returns if `password` is the password of the user with ID `userid`. It works for all the users, even without any email or phone number. If the password is wrong, it fails with exception [`Wrong_password`](./Os-Db.md#exception-Wrong_password). If user has no password, it fails with exception [`Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Empty_password`](./Os-Db.md#exception-Empty_password).
 
 ```ocaml
 val verify_password_phone : 
@@ -4958,9 +5140,28 @@ val sign_up_handler : unit -> string -> unit Lwt.t
 `sign_up_handler () email` signes up an user with email `email`.
 
 ```ocaml
-val add_email_handler : unit -> string -> unit Lwt.t
+val add_email_handler : 
+  unit ->
+  (string * string option) ->
+  (unit, User.add_email_error) result Lwt.t
 ```
-`add_email_handler () email` adds a new e-mail address for the current user and sends an activation link. Eliom reference `User.user_already_exists` is set to `true` if the e-mail address already exists in database.
+`add_email_handler () (email, current_password)` adds a new e-mail address for the current user and sends an activation link, valid for 24 hours. This link does not connect the user. `current_password` can be `None` if [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password) is `false`. If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
+
+```ocaml
+val set_password_handler : 
+  unit ->
+  (string option * (string * string)) ->
+  (unit, User.password_error) result Lwt.t
+```
+`set_password_handler () (current_password, (password, confirmation))` changes the password of the current user. `current_password` can be `None` if [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password) is `false`. Otherwise it must be the right one. The other sessions of the user are closed. To keep them, write your own handler with `Current_user.update_password` (server side). If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
+
+```ocaml
+val set_personal_data_handler : 
+  unit ->
+  ((string * string) * (string * string)) ->
+  unit Lwt.t
+```
+`set_personal_data_handler () ((firstname, lastname), (password, confirmation))` sets the name and the password of the current user, for example when they have just activated their account. If they already have a password, `password` must be this one, unless they are recovering their account (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)). If the data is wrong, it is put in `Msg.wrong_pdata` (server side). If no user is connected, it fails with [`Session.Not_connected`](./Os-Session.md#exception-Not_connected).
 
 ```ocaml
 exception Custom_action_link of Types.Action_link_key.info * bool
@@ -5001,10 +5202,12 @@ val confirm_code_signup_handler :
 ```
 `confirm_code_signup_handler () (first_name, (last_name, (pass, number)))` sends a verification code to `number`, displays a popup for confirming the code, and creates the account if all goes well.
 
+This handler and the next two choose the next page themselves. Register them with `Eliom.Registration.Action.register ~options:`NoReload`: otherwise, the page is loaded again, which hides their messages.
+
 ```ocaml
-val confirm_code_extra_handler : unit -> string -> unit Lwt.t
+val confirm_code_extra_handler : unit -> (string * string option) -> unit Lwt.t
 ```
-`confirm_code_extra_handler () number` is like `confirm_code_signup_handler` but for adding an additional number to the account. The new phone is added to the account.
+`confirm_code_extra_handler () (number, current_password)` is like `confirm_code_signup_handler` but for adding an additional number to the account. The new phone is added to the account, if `current_password` is right, or not needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)).
 
 ```ocaml
 val confirm_code_recovery_handler : unit -> string -> unit Lwt.t
@@ -5035,24 +5238,6 @@ val forgot_password_handler :
 val preregister_handler : unit -> string -> unit Lwt.t
 ```
 `preregister_handler () email` preregisters the email `email`.
-
-```ocaml
-val set_password_handler : 
-  Types.User.id ->
-  unit ->
-  (string * string) ->
-  unit Lwt.t
-```
-`set_password_handler userid () (password, confirmation_password)` updates the password of the user with ID `userid` with the hashed value of `password` if `confirmation_password` corresponds to `password`. If they don't correspond, [`Msg.msg`](./Os-Msg.md#val-msg) is called with the level ``Err`.
-
-```ocaml
-val set_personal_data_handler : 
-  Types.User.id ->
-  unit ->
-  ((string * string) * (string * string)) ->
-  unit Lwt.t
-```
-`set_personal_data_handler userid () ((firstname, lastname), (password, confirmation_password))` sets the corresponding data to given values.
 
 
 ---
@@ -6471,7 +6656,26 @@ A GET service for action link keys. See [`Handlers.action_link_handler`](./Os-Ha
 ```ocaml
 val set_password_service : 
   (unit,
-    string * string,
+    string option * (string * string),
+    Eliom.Service.post,
+    Eliom.Service.non_att,
+    Eliom.Service.co,
+    Eliom.Service.non_ext,
+    Eliom.Service.reg,
+    [ `WithoutSuffix ],
+    unit,
+    [ `One of string ] Eliom.Parameter.param_name
+    * ([ `One of string ] Eliom.Parameter.param_name
+       * [ `One of string ] Eliom.Parameter.param_name),
+    Eliom.Service.non_ocaml)
+    Eliom.Service.t
+```
+A POST service to update the password. The parameters are the current password, if it is needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)), then the new one and its confirmation. See [`Handlers.set_password_handler`](./Os-Handlers.md#val-set_password_handler) for a default handler.
+
+```ocaml
+val add_email_service : 
+  (unit,
+    string * string option,
     Eliom.Service.post,
     Eliom.Service.non_att,
     Eliom.Service.co,
@@ -6484,24 +6688,7 @@ val set_password_service :
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-A POST service to update the password. An update password action is associated with the confirmation password. See `Handlers.set_password_handler` (server side) for a default handler.
-
-```ocaml
-val add_email_service : 
-  (unit,
-    string,
-    Eliom.Service.post,
-    Eliom.Service.non_att,
-    Eliom.Service.co,
-    Eliom.Service.non_ext,
-    Eliom.Service.reg,
-    [ `WithoutSuffix ],
-    unit,
-    [ `One of string ] Eliom.Parameter.param_name,
-    Eliom.Service.non_ocaml)
-    Eliom.Service.t
-```
-A POST service to add an email to a user. See [`Handlers.add_email_handler`](./Os-Handlers.md#val-add_email_handler) for a default handler.
+A POST service to add an email to a user. The parameters are the email and the current password, if it is needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)). See [`Handlers.add_email_handler`](./Os-Handlers.md#val-add_email_handler) for a default handler.
 
 ```ocaml
 val update_language_service : 
@@ -6543,7 +6730,7 @@ Confirm SMS activation code and (if valid) register new user.
 ```ocaml
 val confirm_code_extra_service : 
   (unit,
-    string,
+    string * string option,
     Eliom.Service.post,
     Eliom.Service.non_att,
     Eliom.Service.co,
@@ -6551,11 +6738,12 @@ val confirm_code_extra_service :
     Eliom.Service.reg,
     [ `WithoutSuffix ],
     unit,
-    [ `One of string ] Eliom.Parameter.param_name,
+    [ `One of string ] Eliom.Parameter.param_name
+    * [ `One of string ] Eliom.Parameter.param_name,
     Eliom.Service.non_ocaml)
     Eliom.Service.t
 ```
-Confirm SMS activation code and (if valid) add new phone number to user's account.
+Confirm SMS activation code and (if valid) add new phone number to user's account. The parameters are the number and the current password, if it is needed (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)).
 
 ```ocaml
 val confirm_code_recovery_service : 
@@ -6733,6 +6921,11 @@ Close all sessions of current user (or `userid` if present). If `?user_indep` is
 - `?userid` must not be `None`
 - `?with_restart` must be `false`
 - you must provide the extra parameter `?sitedata`, that you can get by calling `Eliom.Request_info.get_sitedata` during the initialisation phase of the Eliom module.
+```ocaml
+val disconnect_others : ?user_indep:bool -> unit -> unit Lwt.t
+```
+Close all the sessions of the current user, except the one of the current request. Call it for example when the password has changed. If `?user_indep` is `true` (default), will also affect `user_indep_session_scope` in the other browsers. The actions registered with `on_pre_close_session` and `on_post_close_session` are not executed: they are for the session of the current request.
+
 ```ocaml
 val disconnect : unit -> unit Lwt.t
 ```
@@ -7113,6 +7306,31 @@ val to_json : Buffer.t -> t -> unit
 val json : t Deriving_Json.t
 ```
 ```ocaml
+type current_password_error = [ 
+  | `Current_password_needed
+  | `Wrong_password
+ ]
+```
+Why a sensitive action is refused: the current password is not given (see [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password)), or not the right one
+
+```ocaml
+type password_error = [ 
+  | `Passwords_do_not_match
+  | `Empty_password
+  | current_password_error
+ ]
+```
+Why a password has not been changed. ``Passwords_do_not_match` means that the confirmation is not the same.
+
+```ocaml
+type add_email_error = [ 
+  | `Email_already_exists
+  | current_password_error
+ ]
+```
+Why an email has not been added to an account
+
+```ocaml
 exception Already_exists of Types.User.id
 ```
 Exception used if an user already exists. The parameter is the userid of the existing user.
@@ -7234,6 +7452,14 @@ val verify_password : email:string -> password:string -> Types.User.id Lwt.t
 `verify_password ~email ~password` returns the userid if user with email `email` is registered with the password `password`. If the password is wrong, it fails with exception [`Db.Wrong_password`](./Os-Db.md#exception-Wrong_password). If user exists but account is not validated, it fails with exception [`Db.Account_not_activated`](./Os-Db.md#exception-Account_not_activated). If user has no password, it fails with exception [`Db.Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`Db.No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Db.Empty_password`](./Os-Db.md#exception-Empty_password).
 
 ```ocaml
+val verify_password_userid : 
+  userid:Types.User.id ->
+  password:string ->
+  unit Lwt.t
+```
+`verify_password_userid ~userid ~password` returns if `password` is the password of the user with ID `userid`. It works for all the users, even without any email or phone number. If the password is wrong, it fails with exception [`Db.Wrong_password`](./Os-Db.md#exception-Wrong_password). If user has no password, it fails with exception [`Db.Password_not_set`](./Os-Db.md#exception-Password_not_set). If user is not found, it fails with exception [`Db.No_such_user`](./Os-Db.md#exception-No_such_user). If password is empty, it fails with exception [`Db.Empty_password`](./Os-Db.md#exception-Empty_password).
+
+```ocaml
 val user_of_userid : Types.User.id -> Types.User.t Lwt.t
 ```
 `user_of_userid userid` returns the information about the user with ID `userid`.
@@ -7301,17 +7527,17 @@ val update :
   Types.User.id ->
   unit Lwt.t
 ```
-`update ?password ?avatar ?language ~firstname ~lastname userid` update the given information of the user with ID `userid`. Only given information are updated.
+`update ?password ?avatar ?language ~firstname ~lastname userid` update the given information of the user with ID `userid`. Only given information are updated. To change the password of the current user, prefer [`Current_user.update_password`](./Os-Current_user.md#val-update_password): here, nothing is checked, and the sessions stay open.
 
 ```ocaml
 val update' : ?password:string -> Types.User.t -> unit Lwt.t
 ```
-Another version of `update` using a type [`Types.User.t`](./Os-Types-User.md#type-t) instead of label.
+Another version of [`update`](./#val-update) using a type [`Types.User.t`](./Os-Types-User.md#type-t) instead of label.
 
 ```ocaml
 val update_password : userid:Types.User.id -> password:string -> unit Lwt.t
 ```
-`update_password ~userid ~password` updates the password only. `password` must not be hashed: it is done by the function `f_crypt` of the tuple [`Db.pwd_crypt_ref`](./Os-Db.md#val-pwd_crypt_ref).
+`update_password ~userid ~password` updates the password only. `password` must not be hashed: it is done by the function `f_crypt` of the tuple [`Db.pwd_crypt_ref`](./Os-Db.md#val-pwd_crypt_ref). For the current user, prefer [`Current_user.update_password`](./Os-Current_user.md#val-update_password): here, nothing is checked, and the sessions stay open.
 
 ```ocaml
 val update_avatar : userid:Types.User.id -> avatar:string -> unit Lwt.t
@@ -7583,11 +7809,25 @@ FIXME/IMPROVEME: use an option for the case the user has no firstname? Firstname
 
 parameter user the user.
 ```ocaml
+val add_email_form : 
+  ?a:[< Html_types.form_attrib ] Eliom.Content.Html.D.attrib list ->
+  ?a_placeholder_email:string ->
+  ?a_placeholder_current_pwd:string ->
+  ?text:string ->
+  needs_current_password:bool ->
+  unit ->
+  [> Html_types.form ] Eliom.Content.Html.D.elt
+```
+`add_email_form ~needs_current_password ()` is a form to add an email to the account of the current user, with [`Services.add_email_service`](./Os-Services.md#val-add_email_service). There is also an input for the current password if `needs_current_password` is `true`: use [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password) to know it.
+
+```ocaml
 val password_form : 
+  ?a_placeholder_current_pwd:string ->
   ?a_placeholder_pwd:string ->
   ?a_placeholder_confirmation:string ->
   ?text_send_button:string ->
   ?a:[< Html_types.form_attrib ] Eliom.Content.Html.D.attrib list ->
+  needs_current_password:bool ->
   service:
     (unit,
       'a,
@@ -7599,14 +7839,16 @@ val password_form :
       [< `WithSuffix | `WithoutSuffix ],
       'f,
       [< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name
-      * [< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name,
+      * ([< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name
+         * [< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name),
       Eliom.Service.non_ocaml)
       Eliom.Service.t ->
   unit ->
   [> Html_types.form ] Eliom.Content.Html.D.elt
 ```
-`password_form ~a ~service ()` defines a POST form with two inputs for a password form (password and password confirmation) and a send button. It also checks (client-side) if the passwords match when the send button is pressed.
+`password_form ~a ~needs_current_password ~service ()` defines a POST form to choose a new password, with its confirmation and a send button. It also checks (client-side) if the passwords match when the send button is pressed. There is also an input for the current password if `needs_current_password` is `true`. Otherwise this parameter is not sent. Use [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password) to know it.
 
+parameter a\_placeholder\_current\_pwd placeholder text for the current password.
 parameter a\_placeholder\_pwd placeholder test for the password input.
 parameter a\_placeholder\_confirmation placeholder test for the confirmation input.
 parameter text\_send\_button text for the send button.

@@ -159,11 +159,25 @@ FIXME/IMPROVEME: use an option for the case the user has no firstname? Firstname
 
 parameter user the user.
 ```ocaml
+val add_email_form : 
+  ?a:[< Html_types.form_attrib ] Eliom.Content.Html.D.attrib list ->
+  ?a_placeholder_email:string ->
+  ?a_placeholder_current_pwd:string ->
+  ?text:string ->
+  needs_current_password:bool ->
+  unit ->
+  [> Html_types.form ] Eliom.Content.Html.D.elt
+```
+`add_email_form ~needs_current_password ()` is a form to add an email to the account of the current user, with [`Services.add_email_service`](./Os-Services.md#val-add_email_service). There is also an input for the current password if `needs_current_password` is `true`: use [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password) to know it.
+
+```ocaml
 val password_form : 
+  ?a_placeholder_current_pwd:string ->
   ?a_placeholder_pwd:string ->
   ?a_placeholder_confirmation:string ->
   ?text_send_button:string ->
   ?a:[< Html_types.form_attrib ] Eliom.Content.Html.D.attrib list ->
+  needs_current_password:bool ->
   service:
     (unit,
       'a,
@@ -175,14 +189,16 @@ val password_form :
       [< `WithSuffix | `WithoutSuffix ],
       'f,
       [< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name
-      * [< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name,
+      * ([< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name
+         * [< string Eliom.Parameter.setoneradio ] Eliom.Parameter.param_name),
       Eliom.Service.non_ocaml)
       Eliom.Service.t ->
   unit ->
   [> Html_types.form ] Eliom.Content.Html.D.elt
 ```
-`password_form ~a ~service ()` defines a POST form with two inputs for a password form (password and password confirmation) and a send button. It also checks (client-side) if the passwords match when the send button is pressed.
+`password_form ~a ~needs_current_password ~service ()` defines a POST form to choose a new password, with its confirmation and a send button. It also checks (client-side) if the passwords match when the send button is pressed. There is also an input for the current password if `needs_current_password` is `true`. Otherwise this parameter is not sent. Use [`Current_user.needs_current_password`](./Os-Current_user.md#val-needs_current_password) to know it.
 
+parameter a\_placeholder\_current\_pwd placeholder text for the current password.
 parameter a\_placeholder\_pwd placeholder test for the password input.
 parameter a\_placeholder\_confirmation placeholder test for the confirmation input.
 parameter text\_send\_button text for the send button.
