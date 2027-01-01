@@ -122,12 +122,16 @@ val sign_up_form :
 
 val forgot_password_form :
      ?a:[< Html_types.form_attrib] Eliom.Content.Html.D.attrib list
+  -> ?a_placeholder_email:string
+  -> ?text:string
   -> unit
   -> [> Html_types.form] Eliom.Content.Html.D.elt
-(** [forgot_password_form ~a ()] creates a {!generic_email_form} with the
-    service {!Services.forgot_password_service}.
+(** [forgot_password_form ~a ~a_placeholder_email ~text ()] creates a
+    {!generic_email_form} with the service {!Services.forgot_password_service}.
 
     @param a attributes of the form.
+    @param a_placeholder_email the placeholder of the email address.
+    @param text the text of the button.
  *)
 
 val information_form :
