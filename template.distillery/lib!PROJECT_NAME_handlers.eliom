@@ -21,17 +21,6 @@ let upload_user_avatar_handler myid () ((), (cropping, photo)) =
   | None -> Lwt.return_unit
   | Some old_avatar -> Lwt_unix.unlink (Filename.concat avatar_dir old_avatar)
 
-(* Set personal data *)
-
-let%server set_personal_data_handler =
-  Os.Session.connected_fun Os.Handlers.set_personal_data_handler
-
-let%rpc set_personal_data_rpc (data : (string * string) * (string * string)) :
-    unit Lwt.t =
-  set_personal_data_handler () data
-
-let%client set_personal_data_handler () = set_personal_data_rpc
-
 (* Forgot password *)
 
 let%server forgot_password_handler =
@@ -126,15 +115,20 @@ let%shared action_link_handler myid_o akey () =
 
 (* Set password *)
 
-let%server set_password_handler =
-  Os.Session.connected_fun (fun myid () (pwd, pwd2) ->
-      let%lwt () = Os.Handlers.set_password_handler myid () (pwd, pwd2) in
-      Lwt.return (Eliom.Registration.Redirection Eliom.Service.reload_action)
-  )
+let%shared string_of_password_error = function
+  | `Passwords_do_not_match -> [%i18n S.passwords_do_not_match]
+  | `Empty_password -> [%i18n S.empty_password]
+  | `Current_password_needed -> [%i18n S.current_password_needed]
+  | `Wrong_password -> [%i18n S.wrong_password]
 
-let%client set_password_handler () (pwd, pwd2) =
-  let%lwt () = Os.Handlers.set_password_rpc (pwd, pwd2) in
-  Lwt.return (Eliom.Registration.Redirection Eliom.Service.reload_action)
+let%shared set_password_handler () passwords =
+  let%lwt result = Os.Handlers.set_password_handler () passwords in
+  ( match result with
+  | Ok () -> Os.Msg.msg ~level:`Msg ~onload:true [%i18n S.password_changed]
+  | Error error ->
+      Os.Msg.msg ~level:`Err ~onload:true (string_of_password_error error)
+  );
+  Lwt.return_unit
 
 (* Preregister *)
 

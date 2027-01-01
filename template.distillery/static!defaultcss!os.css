@@ -279,6 +279,23 @@ a.os-page-header-app-name {
 .os-settings input[type="checkbox"] {
   vertical-align: middle; }
 
+.os-settings form.os-forgotten-password {
+  padding: 8px 0;
+  background: none;
+  border: none;
+  box-shadow: none; }
+  .os-settings form.os-forgotten-password input[type="submit"] {
+    align-self: flex-start;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 400; }
+    .os-settings form.os-forgotten-password input[type="submit"]:hover {
+      background: none;
+      text-decoration: underline; }
+
 .os-settings input[type="submit"], .os-settings button:not(.ot-password-toggle) {
   margin: 12px 0 4px;
   padding: 10px 24px;

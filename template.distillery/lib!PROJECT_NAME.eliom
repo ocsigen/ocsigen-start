@@ -11,9 +11,8 @@ let%shared () =
   (* Registering services. Feel free to customize handlers. *)
   Eliom.Registration.Action.register
     ~service:Os.Services.set_personal_data_service
-    %%%MODULE_NAME%%%_handlers.set_personal_data_handler;
-  Eliom.Registration.Redirection.register
-    ~service:Os.Services.set_password_service
+    Os.Handlers.set_personal_data_handler;
+  Eliom.Registration.Action.register ~service:Os.Services.set_password_service
     %%%MODULE_NAME%%%_handlers.set_password_handler;
   Eliom.Registration.Action.register
     ~service:Os.Services.forgot_password_service
