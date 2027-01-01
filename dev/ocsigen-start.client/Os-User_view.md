@@ -86,12 +86,16 @@ parameter email the default value of the email input (default is empty).
 ```ocaml
 val forgot_password_form : 
   ?a:[< Html_types.form_attrib ] Eliom.Content.Html.D.attrib list ->
+  ?a_placeholder_email:string ->
+  ?text:string ->
   unit ->
   [> Html_types.form ] Eliom.Content.Html.D.elt
 ```
-`forgot_password_form ~a ()` creates a [`generic_email_form`](./#val-generic_email_form) with the service [`Services.forgot_password_service`](./Os-Services.md#val-forgot_password_service).
+`forgot_password_form ~a ~a_placeholder_email ~text ()` creates a [`generic_email_form`](./#val-generic_email_form) with the service [`Services.forgot_password_service`](./Os-Services.md#val-forgot_password_service).
 
 parameter a attributes of the form.
+parameter a\_placeholder\_email the placeholder of the email address.
+parameter text the text of the button.
 ```ocaml
 val information_form : 
   ?a:[< Html_types.form_attrib ] Eliom.Content.Html.D.attrib list ->
