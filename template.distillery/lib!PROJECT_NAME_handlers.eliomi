@@ -31,6 +31,10 @@ val%shared set_password_handler :
 (** Set a new password. It uses the default OS handler
     {!Os.Handlers.set_password_handler}, and displays its result. *)
 
+val%shared add_email_handler : unit -> string * string option -> unit Lwt.t
+(** Add an email to the account. It uses the default OS handler
+    {!Os.Handlers.add_email_handler}, and displays the error, if any. *)
+
 val%shared preregister_handler : unit -> string -> unit Lwt.t
 
 (** The following functions are the handlers for the three main pages.

@@ -130,6 +130,19 @@ let%shared set_password_handler () passwords =
   );
   Lwt.return_unit
 
+(* Add an email *)
+
+let%shared add_email_handler () params =
+  let%lwt result = Os.Handlers.add_email_handler () params in
+  let error message = Os.Msg.msg ~level:`Err ~onload:true message in
+  ( match result with
+  | Ok () -> ()
+  | Error `Email_already_exists -> error [%i18n S.email_already_exists]
+  | Error (#Os.User.current_password_error as password_error) ->
+      error (string_of_password_error password_error)
+  );
+  Lwt.return_unit
+
 (* Preregister *)
 
 let%server preregister_handler = Os.Handlers.preregister_handler

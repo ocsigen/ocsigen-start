@@ -199,8 +199,7 @@ let%shared forgotten_password_form email =
     )
     ()
 
-let%shared password_forms (main_email, emails) =
-  let%lwt needs_current_password = Os.Current_user.needs_current_password () in
+let%shared password_forms ~needs_current_password (main_email, emails) =
   let password_form =
     Os.User_view.password_form
       ~a_placeholder_current_pwd:[%i18n S.current_password]
@@ -209,16 +208,15 @@ let%shared password_forms (main_email, emails) =
       ~text_send_button:[%i18n S.send] ~needs_current_password
       ~service:Os.Services.set_password_service ()
   in
-  Lwt.return
-    ( match main_email with
-    | Some email when needs_current_password && List.mem (email, true) emails ->
-        [password_form; forgotten_password_form email]
-    | Some _ | None -> [password_form]
-    )
+  match main_email with
+  | Some email when needs_current_password && List.mem (email, true) emails ->
+      [password_form; forgotten_password_form email]
+  | Some _ | None -> [password_form]
 
 let%shared settings_content () =
   let%lwt emails = get_emails () in
-  let%lwt password_forms = password_forms emails in
+  let%lwt needs_current_password = Os.Current_user.needs_current_password () in
+  let password_forms = password_forms ~needs_current_password emails in
   let%lwt emails = ul_of_emails emails in
   Lwt.return
   @@ Eliom.Content.Html.D.
@@ -239,9 +237,10 @@ let%shared settings_content () =
                ~text_link:[%i18n S.disconnect_all] ()
            ; br ()
            ; p [%i18n link_new_email]
-           ; Os.User_view.generic_email_form
-               ~a_placeholder_email:[%i18n S.email_address] ~text:[%i18n S.send]
-               ~service:Os.Services.add_email_service ()
+           ; Os.User_view.add_email_form
+               ~a_placeholder_email:[%i18n S.email_address]
+               ~a_placeholder_current_pwd:[%i18n S.current_password]
+               ~text:[%i18n S.send] ~needs_current_password ()
            ; p [%i18n currently_registered_emails]
            ; div ~a:[a_class ["os-emails"]] [emails]
            ; Form.post_form ~service:Os.Services.update_language_service
