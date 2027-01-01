@@ -22,9 +22,50 @@ open%server Lwt.Syntax
 
 [%%server
 exception Error_while_cropping of Unix.process_status
-exception Error_while_resizing of Unix.process_status]
+exception Error_while_resizing of Unix.process_status
+exception Unknown_format]
+
+(* The name of each format for ImageMagick, and its signature: strings expected
+   at given positions in the file. *)
+let%server formats =
+  let heic brand = "heic", [4, "ftyp" ^ brand] in
+  [ "jpeg", [0, "\xFF\xD8\xFF"]
+  ; "png", [0, "\x89PNG\r\n\x1A\n"]
+  ; "gif", [0, "GIF8"]
+  ; "webp", [0, "RIFF"; 8, "WEBP"]
+  ; heic "avif"
+  ; heic "avis"
+  ; heic "heic"
+  ; heic "heix"
+  ; heic "hevc"
+  ; heic "mif1"
+  ; heic "msf1"
+  ]
+
+let%server format_of_header header =
+  let contains (position, signature) =
+    let length = String.length signature in
+    String.length header >= position + length
+    && String.sub header position length = signature
+  in
+  List.find_opt
+    (fun (_, signatures) -> List.for_all contains signatures)
+    formats
+  |> Option.map fst
+
+(* ImageMagick is told the format. When it guesses it, it also accepts formats
+   that include other files, such as SVG. Of an animation, it only reads the
+   first picture. *)
+let%server source file =
+  let* header =
+    Lwt_io.with_file ~mode:Lwt_io.input file (Lwt_io.read ~count:12)
+  in
+  match format_of_header header with
+  | Some format -> Lwt.return (Printf.sprintf "%s:%s[0]" format file)
+  | None -> Lwt.fail Unknown_format
 
 let%server resize_image ~src ?(dst = src) ~width ~height () =
+  let* source = source src in
   let* resize_unix_result =
     Lwt_process.exec
       ( ""
@@ -44,7 +85,7 @@ let%server resize_image ~src ?(dst = src) ~width ~height () =
            "-background"
          ; "white"
          ; "-flatten"
-         ; src
+         ; source
          ; "jpg:" ^ dst
         |]
       )
@@ -54,14 +95,16 @@ let%server resize_image ~src ?(dst = src) ~width ~height () =
   | unix_process_status -> Lwt.fail (Error_while_resizing unix_process_status)
 
 let%server get_image_width file =
+  let* source = source file in
   let* width =
-    Lwt_process.pread ("", [|"convert"; file; "-print"; "%w"; "/dev/null"|])
+    Lwt_process.pread ("", [|"convert"; source; "-print"; "%w"; "/dev/null"|])
   in
   Lwt.return (int_of_string width)
 
 let%server get_image_height file =
+  let* source = source file in
   let* height =
-    Lwt_process.pread ("", [|"convert"; file; "-print"; "%h"; "/dev/null"|])
+    Lwt_process.pread ("", [|"convert"; source; "-print"; "%h"; "/dev/null"|])
   in
   Lwt.return (int_of_string height)
 
@@ -81,6 +124,7 @@ let%server crop_image ~src ?(dst = src) ?ratio ~top ~right ~bottom ~left () =
     | None -> height_src - top_px - pixel_of_percent bottom height_src
     | Some ratio -> truncate (float_of_int width_cropped /. ratio)
   in
+  let* source = source src in
   let* crop_unix_result =
     Lwt_process.exec
       ( ""
@@ -88,7 +132,7 @@ let%server crop_image ~src ?(dst = src) ?ratio ~top ~right ~bottom ~left () =
          ; "-crop"
          ; Printf.sprintf "%dx%d+%d+%d" width_cropped height_cropped left_px
              top_px
-         ; src
+         ; source
          ; dst
         |]
       )

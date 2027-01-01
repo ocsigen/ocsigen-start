@@ -19,7 +19,11 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
  *)
 
-(** This module defines functions to manipulate images to be uploaded. *)
+(** This module defines functions to manipulate images to be uploaded.
+
+    They read the formats JPEG, PNG, GIF, WebP, AVIF and HEIC, if ImageMagick has
+    been compiled with them. Of an animation, they keep the first image. For any
+    other file, they raise {!Unknown_format}. *)
 
 [%%server.start]
 
@@ -28,6 +32,10 @@ exception Error_while_cropping of Unix.process_status
 
 exception Error_while_resizing of Unix.process_status
 (** Raised if an error occurred while resizing a picture. The corresponding code status is given in parameter. *)
+
+exception Unknown_format
+(** Raised if a file is not an image in one of the formats above, whatever its
+    name says. *)
 
 val get_image_height : string -> int Lwt.t
 (** Return the height of the given image. *)

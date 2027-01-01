@@ -1,0 +1,7 @@
+; Os.Uploader runs ImageMagick
+
+(test
+ (name uploader)
+ (package ocsigen-start)
+ (enabled_if %{bin-available:convert})
+ (libraries ocsigen-start.server ocsipersist-pgsql))
