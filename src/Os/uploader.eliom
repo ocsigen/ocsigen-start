@@ -64,83 +64,95 @@ let%server source file =
   | Some format -> Lwt.return (Printf.sprintf "%s:%s[0]" format file)
   | None -> Lwt.fail Unknown_format
 
-let%server resize_image ~src ?(dst = src) ~width ~height () =
+let%server remove file =
+  Lwt.catch
+    (fun () -> Lwt_unix.unlink file)
+    (function
+      | Unix.Unix_error (Unix.ENOENT, _, _) -> Lwt.return_unit
+      | e -> Lwt.reraise e
+      )
+
+(* Turns the picture as the camera says, then makes a JPEG file. ImageMagick may
+   write a file even if it fails: [dst] only changes at the end. *)
+let%server convert ?(settings = [||]) ~error ~src ~dst operations =
   let* source = source src in
-  let* resize_unix_result =
+  let temporary = dst ^ ".tmp" in
+  let* status =
     Lwt_process.exec
       ( ""
-      , [| "convert"
-         ; "+repage"
-         ; "-strip"
-         ; "-interlace"
-         ; "Plane"
-         ; "-auto-orient"
-         ; "-define"
-         ; Printf.sprintf "jpeg:size=%dx%d" (2 * width) (2 * height)
-         ; "-resize"
-         ; Printf.sprintf "%dx%d!" width height
-         ; "-quality"
-         ; "85"
-         ; (* In case of transparent image *)
-           "-background"
-         ; "white"
-         ; "-flatten"
-         ; source
-         ; "jpg:" ^ dst
-        |]
+      , Array.concat
+          [ [|"convert"|]
+          ; settings
+          ; [|source; "-auto-orient"; "+repage"|]
+          ; operations
+          ; [| "-strip"
+             ; "-interlace"
+             ; "Plane"
+             ; "-quality"
+             ; "85"
+             ; (* In case of transparent image *)
+               "-background"
+             ; "white"
+             ; "-flatten"
+             ; "jpg:" ^ temporary
+            |]
+          ]
       )
   in
-  match resize_unix_result with
-  | Unix.WEXITED status_code when status_code = 0 -> Lwt.return_unit
-  | unix_process_status -> Lwt.fail (Error_while_resizing unix_process_status)
+  match status with
+  | Unix.WEXITED 0 -> Lwt_unix.rename temporary dst
+  | status ->
+      let* () = remove temporary in
+      Lwt.fail (error status)
 
-let%server get_image_width file =
-  let* source = source file in
-  let* width =
-    Lwt_process.pread ("", [|"convert"; source; "-print"; "%w"; "/dev/null"|])
-  in
-  Lwt.return (int_of_string width)
+let%server resize_image ~src ?(dst = src) ~width ~height () =
+  convert ~src ~dst
+    ~error:(fun status -> Error_while_resizing status)
+    ~settings:
+      [|"-define"; Printf.sprintf "jpeg:size=%dx%d" (2 * width) (2 * height)|]
+    [|"-resize"; Printf.sprintf "%dx%d!" width height|]
 
-let%server get_image_height file =
+(* Once the picture is turned *)
+let%server get_image_size file =
   let* source = source file in
-  let* height =
-    Lwt_process.pread ("", [|"convert"; source; "-print"; "%h"; "/dev/null"|])
+  let* size =
+    Lwt_process.pread
+      ("", [|"convert"; source; "-auto-orient"; "-format"; "%w %h"; "info:"|])
   in
-  Lwt.return (int_of_string height)
+  match List.map int_of_string_opt (String.split_on_char ' ' size) with
+  | [Some width; Some height] -> Lwt.return (width, height)
+  | _ -> Lwt.fail Unknown_format
+
+let%server get_image_width file = Lwt.map fst (get_image_size file)
+let%server get_image_height file = Lwt.map snd (get_image_size file)
+
+(* The numbers come from the client: they may be anything. *)
+let%server pixels percent size =
+  Float.to_int (Float.round (percent *. float_of_int size /. 100.))
+  |> max 0 |> min size
+
+(* The largest size with this ratio *)
+let%server with_ratio ratio (width, height) =
+  let scale ratio length =
+    Float.to_int (Float.round (float_of_int length *. ratio))
+  in
+  min width (scale ratio height), min height (scale (1. /. ratio) width)
 
 let%server crop_image ~src ?(dst = src) ?ratio ~top ~right ~bottom ~left () =
-  (* Given arguments are in percent. Use this to convert to pixel. The full size
-  is needed to compute the number of pixel *)
-  let pixel_of_percent percent full_size_px =
-    truncate percent * full_size_px / 100
-  in
-  let* width_src = get_image_width src in
-  let* height_src = get_image_height src in
-  let left_px = pixel_of_percent left width_src in
-  let top_px = pixel_of_percent top height_src in
-  let width_cropped = width_src - left_px - pixel_of_percent right width_src in
-  let height_cropped =
+  let* src_width, src_height = get_image_size src in
+  let left = pixels left src_width and top = pixels top src_height in
+  let width = src_width - left - pixels right src_width in
+  let width, height =
     match ratio with
-    | None -> height_src - top_px - pixel_of_percent bottom height_src
-    | Some ratio -> truncate (float_of_int width_cropped /. ratio)
+    | None -> width, src_height - top - pixels bottom src_height
+    | Some ratio -> with_ratio ratio (width, src_height - top)
   in
-  let* source = source src in
-  let* crop_unix_result =
-    Lwt_process.exec
-      ( ""
-      , [| "convert"
-         ; "-crop"
-         ; Printf.sprintf "%dx%d+%d+%d" width_cropped height_cropped left_px
-             top_px
-         ; source
-         ; dst
-        |]
-      )
-  in
-  match crop_unix_result with
-  | Unix.WEXITED status_code when status_code = 0 ->
-      resize_image ~src:dst ~dst ~width:width_cropped ~height:height_cropped ()
-  | unix_process_status -> Lwt.fail (Error_while_cropping unix_process_status)
+  if width <= 0 || height <= 0
+  then Lwt.fail (Invalid_argument "Os.Uploader.crop_image")
+  else
+    convert ~src ~dst
+      ~error:(fun status -> Error_while_cropping status)
+      [|"-crop"; Printf.sprintf "%dx%d+%d+%d" width height left top; "+repage"|]
 
 let%server record_image directory ?ratio ?cropping file =
   let make_file_saver cp () =

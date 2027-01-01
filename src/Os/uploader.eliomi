@@ -35,13 +35,14 @@ exception Error_while_resizing of Unix.process_status
 
 exception Unknown_format
 (** Raised if a file is not an image in one of the formats above, whatever its
-    name says. *)
+    name says, or if ImageMagick cannot read it. *)
 
 val get_image_height : string -> int Lwt.t
-(** Return the height of the given image. *)
+(** Return the height of the given image, as it is displayed: if a camera has
+    written in the file that the image has to be turned, this is done first. *)
 
 val get_image_width : string -> int Lwt.t
-(** Return the width of the given image. *)
+(** Return the width of the given image, as it is displayed. *)
 
 val resize_image :
   src:string -> ?dst:string -> width:int -> height:int -> unit -> unit Lwt.t
@@ -62,11 +63,13 @@ val crop_image :
   -> unit Lwt.t
 (** [crop_image ~src ?dst ?ratio ~top ~right ~bottom ~left] crops the image
     saved in [src] and saves the result in [dst] (default is the source file).
-    [top], [right], [bottom] and [left] are the number of pixels the image must
-    be truncated on the specific side. The [ratio] is used after truncating the
-    image.
-    If an error occurred, it raises the exception [Error_while_resizing] or
-    [Error_while_cropping] with the corresponding unix process status.
+    [top], [right], [bottom] and [left] are the parts of the image to remove on
+    each side, in percent of the image as it is displayed. With [ratio], that is
+    the width divided by the height, [bottom] is not used: the image is cut at the
+    bottom, or on the right, to have this ratio.
+    If nothing is left, it raises the exception [Invalid_argument]. If an error
+    occurred, it raises the exception [Error_while_cropping] with the
+    corresponding unix process status. Then [dst] does not change.
  *)
 
 val record_image :
@@ -77,6 +80,6 @@ val record_image :
   -> string Lwt.t
 (** [record_image directory ?ratio ?cropping:(top, right, bottom, left) file]
     crops the image like [crop_image] and save it in the directory [directory].
-    If an error occurred, it raises the exception [Error_while_resizing] or
-    [Error_while_cropping] with the corresponding unix process status.
+    Without [cropping], it keeps the file as it is, and [ratio] is not used. It
+    raises the same exceptions as [crop_image].
  *)
