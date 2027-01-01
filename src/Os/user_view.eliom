@@ -256,41 +256,81 @@ let%shared username user =
   in
   div ~a:[a_class ["os_username"]] n
 
+let%shared password_input ~autocomplete ~placeholder name =
+  D.Form.input
+    ~a:
+      [ a_required ()
+      ; a_autocomplete (`Tokens [autocomplete])
+      ; a_placeholder placeholder
+      ]
+    ~input_type:`Password ~name D.Form.string
+
+let%shared current_password_input ~needed ~placeholder name =
+  if needed
+  then [password_input ~autocomplete:"current-password" ~placeholder name]
+  else []
+
+let%shared add_email_form
+    ?a
+    ?(a_placeholder_email = "e-mail address")
+    ?(a_placeholder_current_pwd = "current password")
+    ?(text = "Send")
+    ~needs_current_password
+    () =
+  D.Form.post_form ?a ~service:Services.add_email_service
+    (fun (email_name, current_pwdn) ->
+      let email =
+        D.Form.input
+          ~a:[a_required (); a_placeholder a_placeholder_email]
+          ~input_type:`Email ~name:email_name D.Form.string
+      in
+      let submit =
+        D.Form.input
+          ~a:[a_class ["button"]]
+          ~input_type:`Submit ~value:text D.Form.string
+      in
+      email
+      :: current_password_input ~needed:needs_current_password
+           ~placeholder:a_placeholder_current_pwd current_pwdn
+      @ [submit]
+    )
+    ()
+
 let%shared password_form
-    ?(a_placeholder_pwd = "password")
+    ?(a_placeholder_current_pwd = "current password")
+    ?(a_placeholder_pwd = "new password")
     ?(a_placeholder_confirmation = "retype your password")
     ?(text_send_button = "Send")
     ?a
+    ~needs_current_password
     ~service
     () =
   D.Form.post_form ?a ~service
-    (fun (pwdn, pwd2n) ->
+    (fun (current_pwdn, (pwdn, pwd2n)) ->
+      let current =
+        current_password_input ~needed:needs_current_password
+          ~placeholder:a_placeholder_current_pwd current_pwdn
+      in
       let pass1 =
-        D.Form.input
-          ~a:
-            [a_required (); a_autocomplete `Off; a_placeholder a_placeholder_pwd]
-          ~input_type:`Password ~name:pwdn D.Form.string
+        password_input ~autocomplete:"new-password"
+          ~placeholder:a_placeholder_pwd pwdn
       in
       let pass2 =
-        D.Form.input
-          ~a:
-            [ a_required ()
-            ; a_autocomplete `Off
-            ; a_placeholder a_placeholder_confirmation
-            ]
-          ~input_type:`Password ~name:pwd2n D.Form.string
+        password_input ~autocomplete:"new-password"
+          ~placeholder:a_placeholder_confirmation pwd2n
       in
       ignore
         [%client
           ( check_password_confirmation ~password:~%pass1 ~confirmation:~%pass2
             : unit
           )];
-      [ pass1
-      ; pass2
-      ; D.Form.input ~input_type:`Submit
-          ~a:[a_class ["button"]]
-          ~value:text_send_button D.Form.string
-      ]
+      current
+      @ [ pass1
+        ; pass2
+        ; D.Form.input ~input_type:`Submit
+            ~a:[a_class ["button"]]
+            ~value:text_send_button D.Form.string
+        ]
     )
     ()
 

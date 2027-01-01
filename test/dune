@@ -2,7 +2,30 @@
 
 (test
  (name uploader)
+ (modules uploader)
  (package ocsigen-start)
  (deps turned.jpg)
  (enabled_if %{bin-available:convert})
  (libraries ocsigen-start.server ocsipersist-pgsql))
+
+; The tests below run a server, with a temporary PostgreSQL database
+
+(library
+ (name os_test_server)
+ (modules os_test_server)
+ (preprocess
+  (pps js_of_ocaml-ppx_deriving_json))
+ (libraries
+  ocsigen-start.server
+  ocsipersist
+  ocsipersist-pgsql
+  ocsipersist-pgsql.settings
+  cohttp-lwt-unix))
+
+(tests
+ (names password phone_codes)
+ (modules password phone_codes)
+ (package ocsigen-start)
+ (deps ../template.distillery/ocsigen_start.sql)
+ (enabled_if %{bin-available:psql})
+ (libraries os_test_server ocsigen-start.server))

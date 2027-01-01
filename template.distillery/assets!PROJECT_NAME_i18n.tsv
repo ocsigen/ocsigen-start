@@ -31,6 +31,11 @@ validated	{{{capitalize?V||v}}}alidated	{{{capitalize?V||v}}}alidé{{{f?e||}}}
 waiting_confirmation	{{{capitalize?W||w}}}aiting for confirmation	{{{capitalize?E||e}}}n attente de confirmation
 main_email	{{{capitalize?M||m}}}ain email	{{{capitalize?E||e}}}-mail principal
 change_password	{{{capitalize?C||c}}}hange your password:	{{{capitalize?C||c}}}hanger votre mot de passe :
+current_password	current password	mot de passe actuel
+new_password	new password	nouveau mot de passe
+password_changed	Your password has been changed	Votre mot de passe a été modifié
+empty_password	Choose a password	Choisissez un mot de passe
+current_password_needed	Your current password is needed	Votre mot de passe actuel est nécessaire
 link_new_email	Link a new email to your account:	Ajouter une adresse e-mail à votre compte :
 currently_registered_emails	Currently registered emails:	E-mails actuellement enregistrés :
 settings	{{{capitalize?S||s}}}ettings	{{{capitalize?P||p}}}aramètres

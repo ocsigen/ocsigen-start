@@ -1667,6 +1667,121 @@ module User = struct
       )
       (fun _rows -> PGOCaml.return ())
 
+  let check_password userid password = function
+    | Some password' when snd !pwd_crypt_ref userid password password' ->
+        Lwt.return_unit
+    | Some _ -> Lwt.fail Wrong_password
+    | None -> Lwt.fail Password_not_set
+
+  let verify_password_userid ~userid ~password =
+    if password = ""
+    then Lwt.fail Empty_password
+    else
+      one without_transaction
+        (fun dbh ->
+          PGOCaml.bind
+            (let dbh = dbh in
+             let params : string option list list =
+               [ [ Some
+                     ((let open PGOCaml in
+                       string_of_int64
+                      )
+                        userid
+                     )
+                 ]
+               ]
+             in
+             let split =
+               [ `Text "SELECT password FROM ocsigen_start.users WHERE userid = "
+               ; `Var ("userid", false, false)
+               ]
+             in
+             let i = ref 0 in
+             let j = ref 0 in
+             let query =
+               String.concat ""
+                 (List.map
+                    (function
+                      | `Text text -> text
+                      | `Var (_varname, false, _) ->
+                          let () = incr i in
+                          let () = incr j in
+                          "$" ^ string_of_int j.contents
+                      | `Var (_varname, true, _) ->
+                          let param = List.nth params i.contents in
+                          let () = incr i in
+                          "("
+                          ^ String.concat ","
+                              (List.map
+                                 (fun _ ->
+                                   let () = incr j in
+                                   "$" ^ string_of_int j.contents
+                                 )
+                                 param
+                              )
+                          ^ ")"
+                      )
+                    split
+                 )
+             in
+             let params = List.flatten params in
+             let name = "ppx_pgsql." ^ Digest.to_hex (Digest.string query) in
+             let hash =
+               try PGOCaml.private_data dbh
+               with Not_found ->
+                 let hash = Hashtbl.create 17 in
+                 PGOCaml.set_private_data dbh hash;
+                 hash
+             in
+             let is_prepared = Hashtbl.mem hash name in
+             PGOCaml.bind
+               ( if not is_prepared
+                 then
+                   PGOCaml.bind (PGOCaml.prepare dbh ~name ~query ()) (fun () ->
+                       Hashtbl.add hash name true; PGOCaml.return ()
+                   )
+                 else PGOCaml.return ()
+               )
+               (fun () -> PGOCaml.execute_rev dbh ~name ~params ())
+            )
+            (fun _rows ->
+              PGOCaml.return
+                (let original_query =
+                   "SELECT password FROM ocsigen_start.users WHERE userid = \
+                    $userid"
+                 in
+                 List.rev_map
+                   (fun row ->
+                     match row with
+                     | c0 :: [] ->
+                         PGOCaml_aux.Option.map
+                           (let open PGOCaml in
+                            string_of_string
+                           )
+                           c0
+                     | _ ->
+                         let msg =
+                           "ppx_pgsql: internal error: "
+                           ^ "Incorrect number of columns returned from query: "
+                           ^ original_query ^ ".  Columns are: "
+                           ^ String.concat "; "
+                               (List.map
+                                  (function
+                                    | Some str -> Printf.sprintf "%S" str
+                                    | None -> "NULL"
+                                    )
+                                  row
+                               )
+                         in
+                         raise (PGOCaml.Error msg)
+                   )
+                   _rows
+                )
+            )
+        )
+        ~success:(check_password userid password)
+        ~fail:(Lwt.fail No_such_user)
+
   let verify_password ~email ~password =
     if password = ""
     then Lwt.fail Empty_password
@@ -1798,13 +1913,10 @@ module User = struct
             )
         )
         ~success:(fun (userid, password', validated) ->
-          match password' with
-          | Some password' when snd !pwd_crypt_ref userid password password' ->
-              if validated
-              then Lwt.return userid
-              else Lwt.fail Account_not_activated
-          | Some _ -> Lwt.fail Wrong_password
-          | _ -> Lwt.fail Password_not_set
+          let* () = check_password userid password password' in
+          if validated
+          then Lwt.return userid
+          else Lwt.fail Account_not_activated
         )
         ~fail:(Lwt.fail No_such_user)
 
@@ -1930,11 +2042,8 @@ module User = struct
             )
         )
         ~success:(fun (userid, password') ->
-          match password' with
-          | Some password' when snd !pwd_crypt_ref userid password password' ->
-              Lwt.return userid
-          | Some _ -> Lwt.fail Wrong_password
-          | _ -> Lwt.fail Password_not_set
+          let* () = check_password userid password password' in
+          Lwt.return userid
         )
         ~fail:(Lwt.fail No_such_user)
 
@@ -4755,4 +4864,189 @@ module Phone = struct
              _rows
           )
       )
+
+  let count_sms ~max_per_day number =
+    without_transaction @@ fun dbh ->
+    let* () =
+      PGOCaml.bind
+        (let dbh = dbh in
+         let params : string option list list = [] in
+         let split =
+           [ `Text
+               "DELETE FROM ocsigen_start.phone_sms\n\
+               \           WHERE since <= now() - interval '1 day'"
+           ]
+         in
+         let i = ref 0 in
+         let j = ref 0 in
+         let query =
+           String.concat ""
+             (List.map
+                (function
+                  | `Text text -> text
+                  | `Var (_varname, false, _) ->
+                      let () = incr i in
+                      let () = incr j in
+                      "$" ^ string_of_int j.contents
+                  | `Var (_varname, true, _) ->
+                      let param = List.nth params i.contents in
+                      let () = incr i in
+                      "("
+                      ^ String.concat ","
+                          (List.map
+                             (fun _ ->
+                               let () = incr j in
+                               "$" ^ string_of_int j.contents
+                             )
+                             param
+                          )
+                      ^ ")"
+                  )
+                split
+             )
+         in
+         let params = List.flatten params in
+         let name = "ppx_pgsql." ^ Digest.to_hex (Digest.string query) in
+         let hash =
+           try PGOCaml.private_data dbh
+           with Not_found ->
+             let hash = Hashtbl.create 17 in
+             PGOCaml.set_private_data dbh hash;
+             hash
+         in
+         let is_prepared = Hashtbl.mem hash name in
+         PGOCaml.bind
+           ( if not is_prepared
+             then
+               PGOCaml.bind (PGOCaml.prepare dbh ~name ~query ()) (fun () ->
+                   Hashtbl.add hash name true; PGOCaml.return ()
+               )
+             else PGOCaml.return ()
+           )
+           (fun () -> PGOCaml.execute_rev dbh ~name ~params ())
+        )
+        (fun _rows -> PGOCaml.return ())
+    in
+    let* l =
+      PGOCaml.bind
+        (let dbh = dbh in
+         let params : string option list list =
+           [ [ Some
+                 ((let open PGOCaml in
+                   string_of_string
+                  )
+                    number
+                 )
+             ]
+           ; [ Some
+                 ((let open PGOCaml in
+                   string_of_int32
+                  )
+                    max_per_day
+                 )
+             ]
+           ]
+         in
+         let split =
+           [ `Text
+               "INSERT INTO ocsigen_start.phone_sms AS counter (number)\n\
+               \           VALUES ("
+           ; `Var ("number", false, false)
+           ; `Text
+               ")\n\
+               \           ON CONFLICT (number) DO UPDATE SET sent = \
+                counter.sent + 1\n\
+               \             WHERE counter.sent < "
+           ; `Var ("max_per_day", false, false)
+           ; `Text "\n           RETURNING 0"
+           ]
+         in
+         let i = ref 0 in
+         let j = ref 0 in
+         let query =
+           String.concat ""
+             (List.map
+                (function
+                  | `Text text -> text
+                  | `Var (_varname, false, _) ->
+                      let () = incr i in
+                      let () = incr j in
+                      "$" ^ string_of_int j.contents
+                  | `Var (_varname, true, _) ->
+                      let param = List.nth params i.contents in
+                      let () = incr i in
+                      "("
+                      ^ String.concat ","
+                          (List.map
+                             (fun _ ->
+                               let () = incr j in
+                               "$" ^ string_of_int j.contents
+                             )
+                             param
+                          )
+                      ^ ")"
+                  )
+                split
+             )
+         in
+         let params = List.flatten params in
+         let name = "ppx_pgsql." ^ Digest.to_hex (Digest.string query) in
+         let hash =
+           try PGOCaml.private_data dbh
+           with Not_found ->
+             let hash = Hashtbl.create 17 in
+             PGOCaml.set_private_data dbh hash;
+             hash
+         in
+         let is_prepared = Hashtbl.mem hash name in
+         PGOCaml.bind
+           ( if not is_prepared
+             then
+               PGOCaml.bind (PGOCaml.prepare dbh ~name ~query ()) (fun () ->
+                   Hashtbl.add hash name true; PGOCaml.return ()
+               )
+             else PGOCaml.return ()
+           )
+           (fun () -> PGOCaml.execute_rev dbh ~name ~params ())
+        )
+        (fun _rows ->
+          PGOCaml.return
+            (let original_query =
+               "INSERT INTO ocsigen_start.phone_sms AS counter (number)\n\
+               \           VALUES ($number)\n\
+               \           ON CONFLICT (number) DO UPDATE SET sent = \
+                counter.sent + 1\n\
+               \             WHERE counter.sent < $max_per_day\n\
+               \           RETURNING 0"
+             in
+             List.rev_map
+               (fun row ->
+                 match row with
+                 | c0 :: [] ->
+                     PGOCaml_aux.Option.map
+                       (let open PGOCaml in
+                        int32_of_string
+                       )
+                       c0
+                 | _ ->
+                     let msg =
+                       "ppx_pgsql: internal error: "
+                       ^ "Incorrect number of columns returned from query: "
+                       ^ original_query ^ ".  Columns are: "
+                       ^ String.concat "; "
+                           (List.map
+                              (function
+                                | Some str -> Printf.sprintf "%S" str
+                                | None -> "NULL"
+                                )
+                              row
+                           )
+                     in
+                     raise (PGOCaml.Error msg)
+               )
+               _rows
+            )
+        )
+    in
+    Lwt.return (match l with _ :: [] -> true | _ -> false)
 end

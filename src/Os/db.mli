@@ -172,6 +172,17 @@ module User : sig
       If user is not found, it fails with exception {!No_such_user}.
       If password is empty, it fails with exception {!Empty_password}. *)
 
+  val verify_password_userid :
+    userid:Types.User.id -> password:string -> unit Lwt.t
+  (** [verify_password_userid ~userid ~password] returns if [password] is the
+      password of the user with ID [userid]. It works for all the users, even
+      without any email or phone number.
+      If the password is wrong,
+      it fails with exception {!Wrong_password}.
+      If user has no password, it fails with exception {!Password_not_set}.
+      If user is not found, it fails with exception {!No_such_user}.
+      If password is empty, it fails with exception {!Empty_password}. *)
+
   val verify_password_phone :
     number:string -> password:string -> Types.User.id Lwt.t
   (** [verify_password_phone ~number ~password]
@@ -312,4 +323,10 @@ module Phone : sig
   val get_list : int64 -> string list Lwt.t
   (** [get_list userid] returns the list of number associated to the
       user. *)
+
+  val count_sms : max_per_day:int32 -> string -> bool Lwt.t
+  (** [count_sms ~max_per_day number] counts one more SMS for [number], if it
+      got less than [max_per_day]. Returns [false] otherwise. The count starts
+      again one day after the first SMS. Two ways to write the same number are
+      two numbers here. *)
 end

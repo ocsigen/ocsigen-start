@@ -116,6 +116,16 @@ val disconnect_all :
       during the initialisation phase of the Eliom module.
 *)
 
+val disconnect_others : ?user_indep:bool -> unit -> unit Lwt.t
+(** Close all the sessions of the current user, except the one of the current
+    request. Call it for example when the password has changed.
+    If [?user_indep] is [true] (default), will also affect
+    [user_indep_session_scope] in the other browsers.
+    The actions registered with [on_pre_close_session] and
+    [on_post_close_session] are not executed: they are for the session of the
+    current request.
+*)
+
 [%%client.start]
 
 val disconnect_all : ?user_indep:bool -> unit -> unit Lwt.t

@@ -31,33 +31,66 @@ let%client storage () =
     (fun v -> v)
 
 (* Set personal data *)
-let%server set_personal_data_handler
-    myid () (((firstname, lastname), (pwd, pwd2)) as pd) =
-  if firstname = "" || lastname = "" || pwd <> pwd2
-  then (
+let%server set_personal_data (((firstname, lastname), (pwd, pwd2)) as pd) =
+  let wrong_data () =
     Eliom.Reference.Volatile.set Msg.wrong_pdata (Some pd);
     Lwt.return_unit
-  )
+  in
+  if firstname = "" || lastname = "" || pwd <> pwd2
+  then wrong_data ()
   else
-    let* user = User.user_of_userid myid in
-    let open Types.User in
-    let record = {user with fn = firstname; ln = lastname} in
-    User.update' ~password:pwd record
+    (* This form is for a user who has no password yet. If there is one, it must
+       be the one that they give. *)
+    let* needs_current_password = Current_user.needs_current_password () in
+    let* result =
+      if needs_current_password
+      then
+        ( Current_user.check_current_password (Some pwd)
+          :> (unit, User.password_error) result Lwt.t
+        )
+      else
+        ( Current_user.update_password ~current_password:None pwd
+          :> (unit, User.password_error) result Lwt.t
+        )
+    in
+    match result with
+    | Ok () ->
+        let* user = User.user_of_userid (Current_user.get_current_userid ()) in
+        User.update' Types.User.{user with fn = firstname; ln = lastname}
+    | Error `Wrong_password ->
+        Msg.msg ~level:`Err ~onload:true "Wrong password";
+        wrong_data ()
+    | Error
+        (`Passwords_do_not_match | `Empty_password | `Current_password_needed)
+      ->
+        wrong_data ()
 
-(* Set password handler *)
-let%server set_password_handler myid () (pwd, pwd2) =
-  if pwd <> pwd2
-  then (
-    Msg.msg ~level:`Err ~onload:true "Passwords do not match";
-    Lwt.return_unit
-  )
-  else
-    let* user = User.user_of_userid myid in
-    User.update' ~password:pwd user
+let%server set_personal_data_handler =
+  Session.connected_fun (fun _ () data -> set_personal_data data)
 
-(* Set password RPC *)
-let%rpc set_password_rpc myid (p : string * string) : unit Lwt.t =
-  set_password_handler myid () p
+let%rpc set_personal_data_rpc (data : (string * string) * (string * string)) :
+    unit Lwt.t =
+  set_personal_data data
+
+let%client set_personal_data_handler () = set_personal_data_rpc
+
+(* Set password *)
+let%server set_password (current_password, (password, confirmation)) =
+  if password = confirmation
+  then
+    ( Current_user.update_password ~current_password password
+      :> (unit, User.password_error) result Lwt.t
+    )
+  else Lwt.return_error `Passwords_do_not_match
+
+let%server set_password_handler =
+  Session.connected_fun (fun _ () passwords -> set_password passwords)
+
+let%rpc set_password_rpc (passwords : string option * (string * string)) :
+    (unit, User.password_error) result Lwt.t =
+  set_password passwords
+
+let%client set_password_handler () = set_password_rpc
 
 let%server generate_action_link_key
     ?(act_key = Ocsigen_base.Lib.make_cryptographic_safe_string ())
@@ -313,10 +346,16 @@ let%rpc action_link_handler_common myid_o (akey : string) :
         then Db.User.set_email_validated userid email
         else Lwt.return_unit
       in
-      if autoconnect && myid_o <> Some userid
-      then
-        let* () = Session.connect userid in
-        Lwt.return `Restart_if_app
+      (* A recovery always opens a new session *)
+      let connects =
+        autoconnect && (action = `PasswordReset || myid_o <> Some userid)
+      in
+      let* () = if connects then Session.connect userid else Lwt.return_unit in
+      (* Only for this action: a validation link does not recover an account. *)
+      if action = `PasswordReset && (connects || myid_o = Some userid)
+      then Current_user.allow_new_password ();
+      if connects
+      then Lwt.return `Restart_if_app
       else
         match action with
         | `Custom _s ->
@@ -341,26 +380,28 @@ let%rpc action_link_handler_common myid_o (akey : string) :
       | exc -> Lwt.reraise exc
       )
 
-let%client restart_if_client_side () =
+let%shared reload_without_action_link () =
+  Eliom.Registration.(
+    appl_self_redirect Redirection.send (Redirection Eliom.Service.reload_action)
+  )
+
+let%client restart_if_app () =
   restart
     ~url:(make_uri ~absolute:true ~service:Eliom.Service.reload_action ())
-    ()
+    ();
+  Eliom.Registration.(appl_self_redirect Action.send) ()
 
-let%server restart_if_client_side () = ()
+(* The page must not keep the action key in its URL: the forms of the page would
+   be sent twice, as their answer would be a redirection to this URL. *)
+let%server restart_if_app = reload_without_action_link
 
 let%shared action_link_handler _myid_o akey () =
   let* a = action_link_handler_common akey in
   match a with
-  | `Reload ->
-      Eliom.Registration.(
-        appl_self_redirect Redirection.send
-          (Redirection Eliom.Service.reload_action)
-      )
+  | `Reload -> reload_without_action_link ()
   | `No_such_resource -> Lwt.fail No_such_resource
   | `Invalid_action_key action_link -> Lwt.fail (Invalid_action_key action_link)
-  | `Restart_if_app ->
-      restart_if_client_side ();
-      Eliom.Registration.(appl_self_redirect Action.send) ()
+  | `Restart_if_app -> restart_if_app ()
   | `Custom_action_link (action_link, phantom_user) ->
       Lwt.fail (Custom_action_link (action_link, phantom_user))
   | `Account_already_activated_unconnected action_link ->
@@ -380,68 +421,130 @@ let preregister_handler () email =
   )
 
 (* Add email *)
-let add_email_handler =
-  let msg =
+let%server send_validation_link email userid =
+  let service =
+    Option.value (Services.settings_service ()) ~default:Services.main_service
+  in
+  send_action_link
+    ~expiry:CalendarLib.Calendar.(add (now ()) (Period.hour 24))
     "Welcome!\r\nTo confirm your e-mail address, please click on this link: "
-  in
-  let send_act () =
-    send_action_link ~autoconnect:true msg
-      ( match Services.settings_service () with
-      | Some service -> service
-      | None -> Services.main_service
-      )
-  in
-  let add_email myid () email =
-    let* available = Db.Email.available email in
-    if available
-    then
-      let* () = Db.User.add_email_to_user ~userid:myid ~email in
-      send_act () email myid
-    else (
-      Eliom.Reference.Volatile.set User.user_already_exists true;
-      Lwt.return_unit
-    )
-  in
-  Session.connected_fun add_email
+    service email userid
 
-let%rpc add_email_rpc (email : string) : unit Lwt.t = add_email_handler () email
+let%server add_email (email, current_password) =
+  let* checked = Current_user.check_current_password current_password in
+  match checked with
+  | Error error -> Lwt.return_error (error :> User.add_email_error)
+  | Ok () ->
+      let* available = Db.Email.available email in
+      if available
+      then
+        let userid = Current_user.get_current_userid () in
+        let* () = Db.User.add_email_to_user ~userid ~email in
+        let* () = send_validation_link email userid in
+        Lwt.return_ok ()
+      else Lwt.return_error `Email_already_exists
+
+let%server add_email_handler =
+  Session.connected_fun (fun _ () params -> add_email params)
+
+let%rpc add_email_rpc (params : string * string option) :
+    (unit, User.add_email_error) result Lwt.t =
+  add_email params
+
 let%client add_email_handler () = add_email_rpc
 let%shared _ = Comet.__link (* to make sure os_comet is linked *)
 
+(* The popup stays open until [f] returns [`Close], or until the user closes it.
+   Then [input_popup] returns. *)
 let%client input_popup ?(button_label = "OK") f =
-  let w, u = Lwt.wait () in
+  let closed, close_resolver = Lwt.wait () in
+  let onclose () =
+    if Lwt.is_sleeping closed then Lwt.wakeup close_resolver ();
+    Lwt.return_unit
+  in
   let content close =
     let open Eliom.Content.Html in
     let button = D.button ~a:[D.a_class ["button"]] [D.txt button_label] in
-    let inp =
-      let f code =
-        let* () = close () in
-        Lwt.wakeup u (); f code
-      in
-      Lib.lwt_bound_input_enter ~button f
+    let input = D.Raw.input () in
+    let submit text =
+      let* result = f text in
+      match result with
+      | `Close next ->
+          let* () = close () in
+          next ()
+      | `Refused ->
+          (To_dom.of_input input)##.value := Js_of_ocaml.Js.string "";
+          Lwt.return_unit
+      | `Retry -> Lwt.return_unit
     in
-    Lwt.return (D.div [button; inp])
+    (* A double click, or the button and the Enter key, must not send the same
+       input twice: one at a time, and the input is empty once refused. *)
+    let running = ref false in
+    let submit_once text =
+      if !running || text = ""
+      then Lwt.return_unit
+      else (
+        running := true;
+        Lwt.finalize
+          (fun () -> submit text)
+          (fun () ->
+            running := false;
+            Lwt.return_unit
+          )
+      )
+    in
+    Lib.lwt_bind_input_enter ~button input submit_once;
+    Lwt.return (D.div [button; input])
   in
-  let* _ = Ot.Popup.popup ~close_button:[Icons.F.close ()] content in
-  w
+  let* _ = Ot.Popup.popup ~close_button:[Icons.F.close ()] ~onclose content in
+  closed
+
+let%client string_of_password_error = function
+  | `Current_password_needed -> "Your current password is needed"
+  | `Wrong_password -> "Wrong password"
 
 let%client confirm_code_popup ~dest f =
-  input_popup @@ fun code ->
-  let* b = f code in
-  if b
-  then
-    let service =
-      match dest with
-      | `Settings -> Services.settings_service ()
-      | `Main -> Some Services.main_service
-    in
-    match service with
-    | Some service -> Eliom.Client.change_page ~service () ()
-    | None -> Lwt.fail_with "confirm_popup: settings service unknown"
-  else (
-    Msg.msg ~level:`Err ~duration:2. "Wrong SMS activation code";
+  let error message =
+    Msg.msg ~level:`Err ~duration:2. message;
     Lwt.return_unit
-  )
+  in
+  let change_page () =
+    let service =
+      match dest, Services.settings_service () with
+      | `Settings, Some service -> service
+      | `Settings, None | `Main, _ -> Services.main_service
+    in
+    Eliom.Client.change_page ~service () ()
+  in
+  input_popup @@ fun code ->
+  Lwt.catch
+    (fun () ->
+      let* result = f code in
+      match result with
+      | Ok () -> Lwt.return (`Close change_page)
+      | Error `Wrong_code ->
+          let* () = error "Wrong SMS activation code" in
+          Lwt.return `Refused
+      | Error `No_code ->
+          Lwt.return
+            (`Close
+               (fun () ->
+                 error "This code is no longer valid. Ask for a new one."
+               )
+            )
+      | Error `Ownership ->
+          Lwt.return
+            (`Close (fun () -> error "This phone number can no longer be used."))
+      | Error (#User.current_password_error as e) ->
+          Lwt.return (`Close (fun () -> error (string_of_password_error e)))
+    )
+    (fun exn ->
+      Logs.err (fun fmt ->
+          fmt "Cannot confirm the code: %s" (Printexc.to_string exn)
+      );
+      let* () = error "The code could not be checked. Please try again." in
+      Lwt.return `Retry
+    )
 
 (* We only need confirm_code_*_service to implement the activation
    UI. Assuming normal user behavior, we will only ever call them via
@@ -456,32 +559,54 @@ let%server confirm_code_signup_handler = confirm_code_handler
 let%server confirm_code_extra_handler = confirm_code_handler
 let%server confirm_code_recovery_handler = confirm_code_handler
 
-let%client request_activation_code_wrapper number f =
-  Lwt.bind (Connect_phone.request_code number) (function
-    | Ok () -> f ()
-    | Error `Ownership ->
-        Msg.msg ~level:`Err ~duration:2. "Phone taken";
-        Lwt.return_unit
-    | Error (`Unknown | `Send | `Limit | `Invalid_number) ->
-        Msg.msg ~level:`Err ~duration:2. "SMS error";
-        Lwt.return_unit
-  )
+let%client sms_error error =
+  ( match error with
+  | `Limit ->
+      Msg.msg ~level:`Err ~duration:4.
+        "Too many SMS for this number. Please try again tomorrow."
+  | `Unknown | `Send | `Invalid_number | `Ownership ->
+      Msg.msg ~level:`Err ~duration:2. "SMS error"
+  );
+  Lwt.return_unit
+
+let%client request_activation_code_wrapper request f =
+  Lwt.try_bind
+    (fun () -> request)
+    (function
+      | Ok () -> f ()
+      | Error (#User.current_password_error as e) ->
+          Msg.msg ~level:`Err ~duration:2. (string_of_password_error e);
+          Lwt.return_unit
+      | Error `Ownership ->
+          Msg.msg ~level:`Err ~duration:2. "Phone taken";
+          Lwt.return_unit
+      | Error ((`Unknown | `Send | `Limit | `Invalid_number) as error) ->
+          sms_error error
+      )
+    (fun exn ->
+      Logs.err (fun fmt ->
+          fmt "Cannot ask for a code: %s" (Printexc.to_string exn)
+      );
+      sms_error `Unknown
+    )
 
 let%client confirm_code_signup_handler
     () (first_name, (last_name, (password, number))) =
-  request_activation_code_wrapper number @@ fun () ->
+  request_activation_code_wrapper (Connect_phone.request_code number)
+  @@ fun () ->
   confirm_code_popup ~dest:`Main @@ fun code ->
   Connect_phone.confirm_code_signup ~first_name ~last_name ~code ~password ()
 
-let%client confirm_code_extra_handler () number =
-  request_activation_code_wrapper number @@ fun () ->
-  confirm_code_popup ~dest:`Settings Connect_phone.confirm_code_extra
+let%client confirm_code_extra_handler () (number, current_password) =
+  request_activation_code_wrapper
+    (Connect_phone.request_code_extra ~current_password number)
+  @@ fun () ->
+  confirm_code_popup ~dest:`Settings
+    (Connect_phone.confirm_code_extra ~current_password)
 
 let%client confirm_code_recovery_handler () number =
   Lwt.bind (Connect_phone.request_recovery_code number) (function
     | Ok () ->
         confirm_code_popup ~dest:`Settings Connect_phone.confirm_code_recovery
-    | Error (`Unknown | `Send | `Limit | _) ->
-        Msg.msg ~level:`Err ~duration:2. "SMS error";
-        Lwt.return ()
+    | Error error -> sms_error error
   )

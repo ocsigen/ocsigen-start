@@ -1,6 +1,7 @@
 -- The tables of Ocsigen Start (schema ocsigen_start): users, emails,
--- phones, activation links, groups, memberships and preregistrations,
--- with the triggers that keep users.main_email in sync with emails.
+-- phones, activation links, groups, memberships, preregistrations and
+-- counts of SMS, with the triggers that keep users.main_email in sync
+-- with emails.
 --
 -- This file comes from the template of Ocsigen Start. `make db-update`
 -- applies it, then the SQL file of the project. It can be applied as many
@@ -188,6 +189,14 @@ CREATE TABLE IF NOT EXISTS ocsigen_start.phones (
        number citext primary key,
        userid bigint NOT NULL references ocsigen_start.users(userid)
          ON DELETE CASCADE
+);
+
+-- The number of SMS sent to a phone number, which may belong to nobody
+-- yet, since the first one. The rows older than a day are deleted.
+CREATE TABLE IF NOT EXISTS ocsigen_start.phone_sms (
+       number text primary key,
+       sent integer NOT NULL DEFAULT(1),
+       since timestamptz NOT NULL DEFAULT(now())
 );
 
 -- Trigger functions. An email or a phone number can be deleted only if

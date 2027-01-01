@@ -97,23 +97,31 @@ let%server action_link_service =
     ~meth:(Eliom.Service.Get (Eliom.Parameter.string "actionkey"))
     ()
 
-(** A POST service to update the password. An update password action is
-    associated with the confirmation password.
+(** A POST service to update the password. The parameters are the current
+    password, if needed, then the new one and its confirmation.
     See {!Handlers.set_password_handler} for a default handler. *)
 let%server set_password_service =
   Eliom.Service.create ~name:"set_password" ~path:Eliom.Service.No_path
     ~meth:
       (Eliom.Service.Post
-         (Eliom.Parameter.unit, string "password" ** string "password2")
+         ( Eliom.Parameter.unit
+         , opt (string "current_password")
+           ** string "password" ** string "password2"
+         )
       )
     ()
 
-(** A POST service to add an email to a user.
+(** A POST service to add an email to a user. The parameters are the email and
+    the current password, if needed.
     See {!Handlers.add_email_handler} for a default handler. *)
 let%server add_email_service =
   Eliom.Service.create ~name:"add_email" ~path:Eliom.Service.No_path
     ~meth:
-      (Eliom.Service.Post (Eliom.Parameter.unit, Eliom.Parameter.string "email"))
+      (Eliom.Service.Post
+         ( Eliom.Parameter.unit
+         , string "email" ** opt (string "current_password")
+         )
+      )
     ()
 
 let%server update_language_service =
@@ -137,7 +145,10 @@ let confirm_code_signup_service =
 
 let confirm_code_extra_service =
   Eliom.Service.create ~name:"confirm_code_extra" ~path:Eliom.Service.No_path
-    ~meth:(Eliom.Service.Post (unit, string "number"))
+    ~meth:
+      (Eliom.Service.Post
+         (unit, string "number" ** opt (string "current_password"))
+      )
     ()
 
 let confirm_code_recovery_service =

@@ -71,7 +71,7 @@ jobs:
           echo "$(brew --prefix postgresql@17)/bin" >> "$GITHUB_PATH"
 
       # The version comes from the opam file: the generated project requires
-      # ocsigen-start >= 9.0~.
+      # ocsigen-start >= 10.0~.
       - run: opam pin add ocsigen-start . --no-action
 
       - run: opam install .

@@ -1,4 +1,61 @@
 ===== dev =====
+* The current password is needed to change the password, or to add an email or a
+  phone number to the account. It is not needed when there is none yet, nor just
+  after the recovery of the account by email or SMS (until the password is
+  changed, in the next 15 minutes). The manual says how to adapt an application.
+** Os.Services.set_password_service has a new parameter: the current password.
+** Os.Handlers.set_password_handler takes this parameter too, and returns a
+   result: the application displays the message. It is now available on both
+   sides, without the userid. It replaces set_password_rpc.
+** Os.Handlers.set_personal_data_handler is also available on both sides,
+   without the userid. It no longer replaces an existing password, except
+   after the recovery of the account.
+** Os.User_view.password_form: new arguments ~needs_current_password, to ask for
+   the current password, and ?a_placeholder_current_pwd.
+** Os.Services.add_email_service has a new parameter: the current password.
+** Os.Handlers.add_email_handler takes this parameter too, and returns a
+   result, instead of setting Os.User.user_already_exists.
+** New function Os.User_view.add_email_form, instead of generic_email_form for
+   this service.
+** Os.Services.confirm_code_extra_service, Os.Handlers.confirm_code_extra_handler
+   and Os.Connect_phone.confirm_code_extra also take the current password. New
+   function Os.Connect_phone.request_code_extra, instead of request_code.
+** New functions Os.Current_user.needs_current_password,
+   check_current_password, update_password and allow_new_password. New types
+   Os.User.password_error, current_password_error and add_email_error.
+** Template: the settings page asks for the current password, and says whether the
+   password is changed. It has a button for the users who do not remember it.
+* Os.Handlers.add_email_handler: the link that validates the email no longer
+  connects the user, and is valid for 24 hours.
+* When the password changes, the other sessions of the user are closed.
+* Os.Handlers.action_link_handler: when a link connects the user, the key no
+  longer stays in the URL of the page. Because of it, the forms of this page were
+  sent twice. On the web, the answer is now a redirection: a message that
+  Os.Session.on_open_session displays is lost in this case. A link that recovers
+  an account now opens a new session, even if the user is already connected.
+* New function Os.User.verify_password_userid, for all accounts, even without an
+  email.
+* New function Os.Session.disconnect_others: closes the other sessions of the
+  current user.
+* Os.Session.disconnect_all: a browser that sent a request at the same time could
+  stay connected.
+* Os.Connect_phone: the codes sent by SMS have 6 digits instead of 4. A code
+  works once, for 10 minutes, and is cancelled after 3 wrong attempts. At most
+  10 SMS a day are sent to a number: this needs the new ocsigen_start.sql (see
+  the manual). No code is sent until the database is updated.
+  The functions confirm_code, confirm_code_extra, confirm_code_signup,
+  confirm_code_signup_no_connect and confirm_code_recovery now return a
+  result, with the new type code_error. After a wrong code, the popup of
+  Os.Handlers stays open to try again.
+* Template: the services of Os.Services.confirm_code_* are registered with
+  ~options:`NoReload, as their handlers choose the next page. Without it, the
+  page is loaded again: this hides the error messages, and can replace the
+  next page. Do the same change in your application (file
+  PROJECT_NAME_phone_connect.eliom).
+* Template: Os.Services.register_settings_service is called on the client too.
+  The user now arrives on the settings page after adding a phone number or
+  recovering an account by SMS. In your application, do it in
+  PROJECT_NAME_services.eliom. Otherwise the main page is displayed.
 * New function Os.User.delete. It needs the new ocsigen_start.sql (see the
   manual): the foreign keys to ocsigen_start.users now delete the emails,
   phone numbers, activation links and memberships of the user, and the

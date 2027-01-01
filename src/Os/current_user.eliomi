@@ -69,6 +69,15 @@ val update_language : string -> unit Lwt.t
     If no user is connected, it fails with {!Session.Not_connected}.
 *)
 
+val needs_current_password : unit -> bool Lwt.t
+(** [needs_current_password ()] tells whether the current user must give their
+    current password to choose a new one, or for another sensitive action like
+    adding an email to their account. It is [false] if they have no password
+    yet, or if they have just recovered their account by email or SMS (see
+    [allow_new_password], server side).
+    If no user is connected, it fails with {!Session.Not_connected}.
+*)
+
 [%%server.start]
 
 val is_email_validated : string -> bool Lwt.t
@@ -80,6 +89,40 @@ val is_email_validated : string -> bool Lwt.t
 
 val is_main_email : string -> bool Lwt.t
 (** [is_main_email email] returns [true] if [email] is the main email of the current user. *)
+
+val check_current_password :
+  string option -> (unit, User.current_password_error) result Lwt.t
+(** [check_current_password current_password] is [Ok ()] if [current_password] is
+    the password of the current user, or if {!needs_current_password} is
+    [false]. Otherwise, the error is [`Current_password_needed] (for [None]) or
+    [`Wrong_password]. Use it before the sensitive actions of your application.
+    If no user is connected, it fails with {!Session.Not_connected}.
+*)
+
+val update_password :
+     ?keep_other_sessions:bool
+  -> current_password:string option
+  -> string
+  -> (unit, [`Empty_password | User.current_password_error]) result Lwt.t
+(** [update_password ~current_password password] changes the password of the
+    current user, if [current_password] is the right one. It can be [None] when
+    {!needs_current_password} is [false]: after the change, it is [true].
+    The other sessions of the user are closed, unless [?keep_other_sessions] is
+    [true].
+    If no user is connected, it fails with {!Session.Not_connected}.
+*)
+
+val allow_new_password : ?duration:float -> unit -> unit
+(** [allow_new_password ()] lets the user of the current session choose a new
+    password without the current one, once, in the next [duration] seconds (15
+    minutes by default). Until then, {!check_current_password} accepts their
+    other sensitive actions too.
+    {!Handlers.action_link_handler} calls it for a [`PasswordReset] link, and
+    {!Connect_phone.confirm_code_recovery} after the code.
+    Call it if you have your own way to recover an account, after
+    {!Session.connect}, and only if the user has just proved who they are.
+    Do not call it for the other action links: they only validate an email.
+*)
 
 [%%client.start]
 

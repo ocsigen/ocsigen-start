@@ -180,18 +180,50 @@ let%shared delete_account_button () =
       )];
   button
 
+(* For users who do not remember their current password: the link sent to
+   their main email, once validated, lets them choose a new one. *)
+let%shared forgotten_password_form email =
+  let open Eliom.Content.Html in
+  D.Form.post_form
+    ~a:[D.a_class ["os-forgotten-password"]]
+    ~service:Os.Services.forgot_password_service
+    (fun email_name ->
+      [ D.Form.input ~input_type:`Hidden ~name:email_name ~value:email
+          D.Form.string
+      ; D.Form.input
+          ~a:[D.a_class ["button"]]
+          ~input_type:`Submit
+          ~value:[%i18n S.forgot_your_password_q ~capitalize:true]
+          D.Form.string
+      ]
+    )
+    ()
+
+let%shared password_forms ~needs_current_password (main_email, emails) =
+  let password_form =
+    Os.User_view.password_form
+      ~a_placeholder_current_pwd:[%i18n S.current_password]
+      ~a_placeholder_pwd:[%i18n S.new_password]
+      ~a_placeholder_confirmation:[%i18n S.retype_password]
+      ~text_send_button:[%i18n S.send] ~needs_current_password
+      ~service:Os.Services.set_password_service ()
+  in
+  match main_email with
+  | Some email when needs_current_password && List.mem (email, true) emails ->
+      [password_form; forgotten_password_form email]
+  | Some _ | None -> [password_form]
+
 let%shared settings_content () =
   let%lwt emails = get_emails () in
+  let%lwt needs_current_password = Os.Current_user.needs_current_password () in
+  let password_forms = password_forms ~needs_current_password emails in
   let%lwt emails = ul_of_emails emails in
   Lwt.return
   @@ Eliom.Content.Html.D.
        [ div
            ~a:[a_class ["os-settings"]]
            [ p [%i18n change_password ~capitalize:true]
-           ; Os.User_view.password_form ~a_placeholder_pwd:[%i18n S.password]
-               ~a_placeholder_confirmation:[%i18n S.retype_password]
-               ~text_send_button:[%i18n S.send]
-               ~service:Os.Services.set_password_service ()
+           ; div password_forms
            ; br ()
            ; Os.User_view.upload_pic_link
                ~submit:([a_class ["button"]], [txt "Submit"])
@@ -205,9 +237,10 @@ let%shared settings_content () =
                ~text_link:[%i18n S.disconnect_all] ()
            ; br ()
            ; p [%i18n link_new_email]
-           ; Os.User_view.generic_email_form
-               ~a_placeholder_email:[%i18n S.email_address] ~text:[%i18n S.send]
-               ~service:Os.Services.add_email_service ()
+           ; Os.User_view.add_email_form
+               ~a_placeholder_email:[%i18n S.email_address]
+               ~a_placeholder_current_pwd:[%i18n S.current_password]
+               ~text:[%i18n S.send] ~needs_current_password ()
            ; p [%i18n currently_registered_emails]
            ; div ~a:[a_class ["os-emails"]] [emails]
            ; Form.post_form ~service:Os.Services.update_language_service

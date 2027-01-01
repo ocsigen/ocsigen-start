@@ -135,3 +135,56 @@ let%server is_main_email email =
 let%rpc update_language (language : string) : unit Lwt.t =
   let myid = get_current_userid () in
   User.update_language ~userid:myid ~language
+
+(* Until when the user can choose a new password without the current one. In the
+   session, closed by Session.connect and Session.disconnect: it cannot be used
+   by another user. *)
+let%server new_password_deadline : float option Eliom.Reference.Volatile.eref =
+  Eliom.Reference.Volatile.eref ~scope:Eliom.Common.default_session_scope None
+
+let%server allow_new_password ?(duration = 15. *. 60.) () =
+  Eliom.Reference.Volatile.set new_password_deadline
+    (Some (Unix.gettimeofday () +. duration))
+
+let%server is_new_password_allowed () =
+  match Eliom.Reference.Volatile.get new_password_deadline with
+  | Some deadline -> Unix.gettimeofday () < deadline
+  | None -> false
+
+let%rpc needs_current_password () : bool Lwt.t =
+  let* password_set = User.password_set (get_current_userid ()) in
+  Lwt.return (password_set && not (is_new_password_allowed ()))
+
+let%server check_current_password current_password =
+  let* needed = needs_current_password () in
+  match current_password with
+  | _ when not needed -> Lwt.return_ok ()
+  | None -> Lwt.return_error `Current_password_needed
+  | Some password ->
+      let userid = get_current_userid () in
+      Lwt.try_bind
+        (fun () -> User.verify_password_userid ~userid ~password)
+        Lwt.return_ok
+        (function
+          | Db.Wrong_password | Db.Empty_password ->
+              Lwt.return_error `Wrong_password
+          | exn -> Lwt.reraise exn
+          )
+
+let%server update_password
+    ?(keep_other_sessions = false) ~current_password password =
+  if password = ""
+  then Lwt.return_error `Empty_password
+  else
+    Lwt_result.bind (check_current_password current_password) (fun () ->
+        let* () =
+          User.update_password ~userid:(get_current_userid ()) ~password
+        in
+        Eliom.Reference.Volatile.set new_password_deadline None;
+        let* () =
+          if keep_other_sessions
+          then Lwt.return_unit
+          else Session.disconnect_others ()
+        in
+        Lwt.return_ok ()
+    )

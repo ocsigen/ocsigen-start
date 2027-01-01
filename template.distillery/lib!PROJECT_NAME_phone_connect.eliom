@@ -24,13 +24,13 @@ let%shared () =
   if enable
   then (
     Os.User_view.enable_phone ();
-    Eliom.Registration.Action.register
+    Eliom.Registration.Action.register ~options:`NoReload
       ~service:Os.Services.confirm_code_recovery_service
       Os.Handlers.confirm_code_recovery_handler;
-    Eliom.Registration.Action.register
+    Eliom.Registration.Action.register ~options:`NoReload
       ~service:Os.Services.confirm_code_extra_service
       Os.Handlers.confirm_code_extra_handler;
-    Eliom.Registration.Action.register
+    Eliom.Registration.Action.register ~options:`NoReload
       ~service:Os.Services.confirm_code_signup_service
       Os.Handlers.confirm_code_signup_handler
   )

@@ -181,7 +181,30 @@ val action_link_service :
 
 val set_password_service :
   ( unit
-  , string * string
+  , string option * (string * string)
+  , Eliom.Service.post
+  , Eliom.Service.non_att
+  , Eliom.Service.co
+  , Eliom.Service.non_ext
+  , Eliom.Service.reg
+  , [`WithoutSuffix]
+  , unit
+  , [`One of string] Eliom.Parameter.param_name
+    * ( [`One of string] Eliom.Parameter.param_name
+      * [`One of string] Eliom.Parameter.param_name
+      )
+  , Eliom.Service.non_ocaml
+  )
+  Eliom.Service.t
+(** A POST service to update the password. The parameters are the current
+    password, if it is needed (see {!Current_user.needs_current_password}), then
+    the new one and its confirmation.
+    See {!Handlers.set_password_handler} for a default handler.
+ *)
+
+val add_email_service :
+  ( unit
+  , string * string option
   , Eliom.Service.post
   , Eliom.Service.non_att
   , Eliom.Service.co
@@ -194,27 +217,9 @@ val set_password_service :
   , Eliom.Service.non_ocaml
   )
   Eliom.Service.t
-(** A POST service to update the password. An update password action is
-    associated with the confirmation password.
-    See [Handlers.set_password_handler] (server side) for a default
-    handler.
- *)
-
-val add_email_service :
-  ( unit
-  , string
-  , Eliom.Service.post
-  , Eliom.Service.non_att
-  , Eliom.Service.co
-  , Eliom.Service.non_ext
-  , Eliom.Service.reg
-  , [`WithoutSuffix]
-  , unit
-  , [`One of string] Eliom.Parameter.param_name
-  , Eliom.Service.non_ocaml
-  )
-  Eliom.Service.t
-(** A POST service to add an email to a user.
+(** A POST service to add an email to a user. The parameters are the email and
+    the current password, if it is needed (see
+    {!Current_user.needs_current_password}).
     See {!Handlers.add_email_handler} for a default handler.
  *)
 
@@ -261,7 +266,7 @@ val confirm_code_signup_service :
 
 val confirm_code_extra_service :
   ( unit
-  , string
+  , string * string option
   , Eliom.Service.post
   , Eliom.Service.non_att
   , Eliom.Service.co
@@ -270,11 +275,13 @@ val confirm_code_extra_service :
   , [`WithoutSuffix]
   , unit
   , [`One of string] Eliom.Parameter.param_name
+    * [`One of string] Eliom.Parameter.param_name
   , Eliom.Service.non_ocaml
   )
   Eliom.Service.t
 (** Confirm SMS activation code and (if valid) add new phone number to
-    user's account. *)
+    user's account. The parameters are the number and the current password, if
+    it is needed (see {!Current_user.needs_current_password}). *)
 
 val confirm_code_recovery_service :
   ( unit

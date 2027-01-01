@@ -36,12 +36,37 @@ val disconnect_handler : ?main_page:bool -> unit -> unit -> unit Lwt.t
 val sign_up_handler : unit -> string -> unit Lwt.t
 (** [sign_up_handler () email] signes up an user with email [email]. *)
 
-val add_email_handler : unit -> string -> unit Lwt.t
-(** [add_email_handler () email] adds a new e-mail address
-    for the current user and sends an activation link.
-    Eliom reference [User.user_already_exists] is set
-    to [true] if the e-mail address already exists in database.
+val add_email_handler :
+  unit -> string * string option -> (unit, User.add_email_error) result Lwt.t
+(** [add_email_handler () (email, current_password)] adds a new e-mail address
+    for the current user and sends an activation link, valid for 24 hours. This
+    link does not connect the user.
+    [current_password] can be [None] if {!Current_user.needs_current_password}
+    is [false].
+    If no user is connected, it fails with {!Session.Not_connected}.
 *)
+
+val set_password_handler :
+     unit
+  -> string option * (string * string)
+  -> (unit, User.password_error) result Lwt.t
+(** [set_password_handler () (current_password, (password, confirmation))]
+    changes the password of the current user. [current_password] can be [None] if
+    {!Current_user.needs_current_password} is [false]. Otherwise it must be the
+    right one.
+    The other sessions of the user are closed. To keep them, write your own
+    handler with [Current_user.update_password] (server side).
+    If no user is connected, it fails with {!Session.Not_connected}. *)
+
+val set_personal_data_handler :
+  unit -> (string * string) * (string * string) -> unit Lwt.t
+(** [set_personal_data_handler () ((firstname, lastname), (password,
+    confirmation))] sets the name and the password of the current user, for
+    example when they have just activated their account. If they already have a
+    password, [password] must be this one, unless they are recovering their
+    account (see {!Current_user.needs_current_password}).
+    If the data is wrong, it is put in [Msg.wrong_pdata] (server side).
+    If no user is connected, it fails with {!Session.Not_connected}. *)
 
 exception Custom_action_link of Types.Action_link_key.info * bool
 (** Exception raised when something went wrong with an action link key. The
@@ -85,12 +110,17 @@ val confirm_code_signup_handler :
 (** [confirm_code_signup_handler () (first_name, (last_name, (pass,
     number)))] sends a verification code to [number], displays a popup
     for confirming the code, and creates the account if all goes
-    well. *)
+    well.
 
-val confirm_code_extra_handler : unit -> string -> unit Lwt.t
-(** [confirm_code_extra_handler () number] is like
+    This handler and the next two choose the next page themselves. Register
+    them with [Eliom.Registration.Action.register ~options:`NoReload]:
+    otherwise, the page is loaded again, which hides their messages. *)
+
+val confirm_code_extra_handler : unit -> string * string option -> unit Lwt.t
+(** [confirm_code_extra_handler () (number, current_password)] is like
     [confirm_code_signup_handler] but for adding an additional number to
-    the account. The new phone is added to the account. *)
+    the account. The new phone is added to the account, if [current_password] is
+    right, or not needed (see {!Current_user.needs_current_password}). *)
 
 val confirm_code_recovery_handler : unit -> string -> unit Lwt.t
 (** [confirm_code_recovery_handler () number] is like
@@ -126,26 +156,7 @@ val forgot_password_handler :
 val preregister_handler : unit -> string -> unit Lwt.t
 (** [preregister_handler () email] preregisters the email [email]. *)
 
-val set_password_handler :
-  Types.User.id -> unit -> string * string -> unit Lwt.t
-(** [set_password_handler userid () (password, confirmation_password)] updates
-    the password of the user with ID [userid] with the hashed value of
-    [password] if [confirmation_password] corresponds to [password]. If they
-    don't correspond, {!Msg.msg} is called with the level [`Err].
- *)
-
-val set_personal_data_handler :
-  Types.User.id -> unit -> (string * string) * (string * string) -> unit Lwt.t
-(** [set_personal_data_handler userid () ((firstname, lastname), (password,
-    confirmation_password))] sets the corresponding data to given values.
- *)
-
 [%%client.start]
-
-val set_password_rpc : string * string -> unit Lwt.t
-(** [set_password_rpc (password, confirmation_password)] is a RPC to
-    [set_password].
- *)
 
 val restart : ?url:string -> unit -> unit
 (** [restart ?url ()] restarts the client and redirects to the url [url]. *)
