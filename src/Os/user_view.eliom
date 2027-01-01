@@ -256,6 +256,46 @@ let%shared username user =
   in
   div ~a:[a_class ["os_username"]] n
 
+let%shared password_input ~autocomplete ~placeholder name =
+  D.Form.input
+    ~a:
+      [ a_required ()
+      ; a_autocomplete (`Tokens [autocomplete])
+      ; a_placeholder placeholder
+      ]
+    ~input_type:`Password ~name D.Form.string
+
+let%shared current_password_input ~needed ~placeholder name =
+  if needed
+  then [password_input ~autocomplete:"current-password" ~placeholder name]
+  else []
+
+let%shared add_email_form
+    ?a
+    ?(a_placeholder_email = "e-mail address")
+    ?(a_placeholder_current_pwd = "current password")
+    ?(text = "Send")
+    ~needs_current_password
+    () =
+  D.Form.post_form ?a ~service:Services.add_email_service
+    (fun (email_name, current_pwdn) ->
+      let email =
+        D.Form.input
+          ~a:[a_required (); a_placeholder a_placeholder_email]
+          ~input_type:`Email ~name:email_name D.Form.string
+      in
+      let submit =
+        D.Form.input
+          ~a:[a_class ["button"]]
+          ~input_type:`Submit ~value:text D.Form.string
+      in
+      email
+      :: current_password_input ~needed:needs_current_password
+           ~placeholder:a_placeholder_current_pwd current_pwdn
+      @ [submit]
+    )
+    ()
+
 let%shared password_form
     ?(a_placeholder_current_pwd = "current password")
     ?(a_placeholder_pwd = "new password")
@@ -265,24 +305,11 @@ let%shared password_form
     ~needs_current_password
     ~service
     () =
-  let password_input ~autocomplete ~placeholder name =
-    D.Form.input
-      ~a:
-        [ a_required ()
-        ; a_autocomplete (`Tokens [autocomplete])
-        ; a_placeholder placeholder
-        ]
-      ~input_type:`Password ~name D.Form.string
-  in
   D.Form.post_form ?a ~service
     (fun (current_pwdn, (pwdn, pwd2n)) ->
       let current =
-        if needs_current_password
-        then
-          [ password_input ~autocomplete:"current-password"
-              ~placeholder:a_placeholder_current_pwd current_pwdn
-          ]
-        else []
+        current_password_input ~needed:needs_current_password
+          ~placeholder:a_placeholder_current_pwd current_pwdn
       in
       let pass1 =
         password_input ~autocomplete:"new-password"

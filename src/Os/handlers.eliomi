@@ -36,11 +36,13 @@ val disconnect_handler : ?main_page:bool -> unit -> unit -> unit Lwt.t
 val sign_up_handler : unit -> string -> unit Lwt.t
 (** [sign_up_handler () email] signes up an user with email [email]. *)
 
-val add_email_handler : unit -> string -> unit Lwt.t
-(** [add_email_handler () email] adds a new e-mail address
+val add_email_handler :
+  unit -> string * string option -> (unit, User.add_email_error) result Lwt.t
+(** [add_email_handler () (email, current_password)] adds a new e-mail address
     for the current user and sends an activation link.
-    Eliom reference [User.user_already_exists] is set
-    to [true] if the e-mail address already exists in database.
+    [current_password] can be [None] if {!Current_user.needs_current_password}
+    is [false].
+    If no user is connected, it fails with {!Session.Not_connected}.
 *)
 
 val set_password_handler :

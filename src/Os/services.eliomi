@@ -204,7 +204,7 @@ val set_password_service :
 
 val add_email_service :
   ( unit
-  , string
+  , string * string option
   , Eliom.Service.post
   , Eliom.Service.non_att
   , Eliom.Service.co
@@ -213,10 +213,13 @@ val add_email_service :
   , [`WithoutSuffix]
   , unit
   , [`One of string] Eliom.Parameter.param_name
+    * [`One of string] Eliom.Parameter.param_name
   , Eliom.Service.non_ocaml
   )
   Eliom.Service.t
-(** A POST service to add an email to a user.
+(** A POST service to add an email to a user. The parameters are the email and
+    the current password, if it is needed (see
+    {!Current_user.needs_current_password}).
     See {!Handlers.add_email_handler} for a default handler.
  *)
 

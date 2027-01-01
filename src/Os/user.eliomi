@@ -44,6 +44,9 @@ type password_error =
 (** Why a password has not been changed. [`Passwords_do_not_match] means that
     the confirmation is not the same. *)
 
+type add_email_error = [`Email_already_exists | current_password_error]
+(** Why an email has not been added to an account *)
+
 [%%server.start]
 
 exception Already_exists of Types.User.id

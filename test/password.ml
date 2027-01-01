@@ -1,5 +1,5 @@
-(* When the current password is needed to choose a new one, and what happens to
-   the other sessions *)
+(* When the current password is needed to choose a new one or to add an email,
+   and what happens to the other sessions *)
 
 open Lwt.Syntax
 open Os_test_server
@@ -297,6 +297,48 @@ let personal_data () =
   let* () = check_password "profile, same password" userid "old" in
   check_connected "profile, same password: other session" (Some userid) other
 
+let add_email () =
+  let add ?current browser email =
+    request browser (fun _ -> Os.Handlers.add_email_handler () (email, current))
+  in
+  let check_emails name expected userid =
+    let* emails =
+      request (new_browser ()) (fun _ -> Os.User.emails_of_userid userid)
+    in
+    check name (List.sort compare expected) (List.sort compare emails);
+    Lwt.return_unit
+  in
+  let* userid, email = new_user ~password:"old" "emails" in
+  let* browser = new_session userid in
+  let* result = add browser "refused@example.org" in
+  check "email, no password" (Error `Current_password_needed) result;
+  let* result = add browser "refused@example.org" ~current:"wrong" in
+  check "email, wrong password" (Error `Wrong_password) result;
+  (* The password is checked first *)
+  let* result = add browser email ~current:"wrong" in
+  check "known email, wrong password" (Error `Wrong_password) result;
+  let* () = check_emails "no email added" [email] userid in
+  let* result = add browser email ~current:"old" in
+  check "known email" (Error `Email_already_exists) result;
+  let* result = add browser "second@example.org" ~current:"old" in
+  check "email added" (Ok ()) result;
+  let* () = check_emails "email added" [email; "second@example.org"] userid in
+  let* () =
+    request browser (fun _ ->
+        Os.Current_user.allow_new_password ();
+        Lwt.return_unit
+    )
+  in
+  let* result = add browser "recovered@example.org" in
+  check "email, after a recovery" (Ok ()) result;
+  let* userid, email = new_user "emails2" in
+  let* browser = new_session userid in
+  let* result = add browser "third@example.org" in
+  check "email, account without password" (Ok ()) result;
+  check_emails "email, account without password"
+    [email; "third@example.org"]
+    userid
+
 let not_connected () =
   Lwt.catch
     (fun () ->
@@ -320,6 +362,7 @@ let () =
         ; returning_session
         ; same_browser
         ; personal_data
+        ; add_email
         ; not_connected
         ]
   )

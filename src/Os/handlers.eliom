@@ -421,31 +421,35 @@ let preregister_handler () email =
   )
 
 (* Add email *)
-let add_email_handler =
-  let msg =
+let%server send_validation_link email userid =
+  let service =
+    Option.value (Services.settings_service ()) ~default:Services.main_service
+  in
+  send_action_link ~autoconnect:true
     "Welcome!\r\nTo confirm your e-mail address, please click on this link: "
-  in
-  let send_act () =
-    send_action_link ~autoconnect:true msg
-      ( match Services.settings_service () with
-      | Some service -> service
-      | None -> Services.main_service
-      )
-  in
-  let add_email myid () email =
-    let* available = Db.Email.available email in
-    if available
-    then
-      let* () = Db.User.add_email_to_user ~userid:myid ~email in
-      send_act () email myid
-    else (
-      Eliom.Reference.Volatile.set User.user_already_exists true;
-      Lwt.return_unit
-    )
-  in
-  Session.connected_fun add_email
+    service email userid
 
-let%rpc add_email_rpc (email : string) : unit Lwt.t = add_email_handler () email
+let%server add_email (email, current_password) =
+  let* checked = Current_user.check_current_password current_password in
+  match checked with
+  | Error error -> Lwt.return_error (error :> User.add_email_error)
+  | Ok () ->
+      let* available = Db.Email.available email in
+      if available
+      then
+        let userid = Current_user.get_current_userid () in
+        let* () = Db.User.add_email_to_user ~userid ~email in
+        let* () = send_validation_link email userid in
+        Lwt.return_ok ()
+      else Lwt.return_error `Email_already_exists
+
+let%server add_email_handler =
+  Session.connected_fun (fun _ () params -> add_email params)
+
+let%rpc add_email_rpc (params : string * string option) :
+    (unit, User.add_email_error) result Lwt.t =
+  add_email params
+
 let%client add_email_handler () = add_email_rpc
 let%shared _ = Comet.__link (* to make sure os_comet is linked *)
 

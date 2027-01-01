@@ -111,12 +111,17 @@ let%server set_password_service =
       )
     ()
 
-(** A POST service to add an email to a user.
+(** A POST service to add an email to a user. The parameters are the email and
+    the current password, if needed.
     See {!Handlers.add_email_handler} for a default handler. *)
 let%server add_email_service =
   Eliom.Service.create ~name:"add_email" ~path:Eliom.Service.No_path
     ~meth:
-      (Eliom.Service.Post (Eliom.Parameter.unit, Eliom.Parameter.string "email"))
+      (Eliom.Service.Post
+         ( Eliom.Parameter.unit
+         , string "email" ** opt (string "current_password")
+         )
+      )
     ()
 
 let%server update_language_service =

@@ -203,6 +203,19 @@ val username : Types.User.t -> [> Html_types.div] Eliom.Content.Html.F.elt
 
     @param user the user. *)
 
+val add_email_form :
+     ?a:[< Html_types.form_attrib] Eliom.Content.Html.D.attrib list
+  -> ?a_placeholder_email:string
+  -> ?a_placeholder_current_pwd:string
+  -> ?text:string
+  -> needs_current_password:bool
+  -> unit
+  -> [> Html_types.form] Eliom.Content.Html.D.elt
+(** [add_email_form ~needs_current_password ()] is a form to add an email to the
+    account of the current user, with {!Services.add_email_service}. There is
+    also an input for the current password if [needs_current_password] is [true]:
+    use {!Current_user.needs_current_password} to know it. *)
+
 val password_form :
      ?a_placeholder_current_pwd:string
   -> ?a_placeholder_pwd:string

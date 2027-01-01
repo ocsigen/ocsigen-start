@@ -71,9 +71,10 @@ val update_language : string -> unit Lwt.t
 
 val needs_current_password : unit -> bool Lwt.t
 (** [needs_current_password ()] tells whether the current user must give their
-    current password to choose a new one. It is [false] if they have no
-    password yet, or if they have just recovered their account by email or SMS
-    (see [allow_new_password], server side).
+    current password to choose a new one, or for another sensitive action like
+    adding an email to their account. It is [false] if they have no password
+    yet, or if they have just recovered their account by email or SMS (see
+    [allow_new_password], server side).
     If no user is connected, it fails with {!Session.Not_connected}.
 *)
 
@@ -114,7 +115,8 @@ val update_password :
 val allow_new_password : ?duration:float -> unit -> unit
 (** [allow_new_password ()] lets the user of the current session choose a new
     password without the current one, once, in the next [duration] seconds (15
-    minutes by default).
+    minutes by default). Until then, {!check_current_password} accepts their
+    other sensitive actions too.
     {!Handlers.action_link_handler} calls it for a [`PasswordReset] link, and
     {!Connect_phone.confirm_code_recovery} after the code.
     Call it if you have your own way to recover an account, after
