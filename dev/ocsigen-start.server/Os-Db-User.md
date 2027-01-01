@@ -163,6 +163,14 @@ val remove_email_from_user : userid:Types.User.id -> email:string -> unit Lwt.t
 `remove_email_from_user ~userid ~email` removes the email `email` from the emails list of user with ID `userid`. If `email` is the main email, it fails with [`Main_email_removal_attempt`](./Os-Db.md#exception-Main_email_removal_attempt).
 
 ```ocaml
+val delete : 
+  ?before:(PGOCaml.pa_pg_data PGOCaml.t -> unit Lwt.t) ->
+  Types.User.id ->
+  bool Lwt.t
+```
+See [`Os.User.delete`](./Os-User.md#val-delete). Returns `false` if there is no such user.
+
+```ocaml
 val get_language : Types.User.id -> string option Lwt.t
 ```
 `get_language userid` returns the language of the user with ID `userid`

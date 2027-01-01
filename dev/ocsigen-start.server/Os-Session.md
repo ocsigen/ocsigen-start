@@ -79,11 +79,12 @@ val disconnect_all :
   ?sitedata:Eliom.Common.sitedata ->
   ?userid:Types.User.id ->
   ?user_indep:bool ->
+  ?forget:bool ->
   ?with_restart:bool ->
   unit ->
   unit Lwt.t
 ```
-Close all sessions of current user (or `userid` if present). If `?user_indep` is `true` (default), will also affect `user_indep_session_scope`. If `?with_restart` is `true` (default), will also restart the client. If you do not call the function during a request or during the initialisation phase of the Eliom module:
+Close all sessions of current user (or `userid` if present). If `?user_indep` is `true` (default), will also affect `user_indep_session_scope`. If `?forget` is `true` (`false` by default), will also discard the data of scope `Eliom.Common.default_group_scope`, like the tips already seen. If `?with_restart` is `true` (default), will also restart the client. If you do not call the function during a request or during the initialisation phase of the Eliom module:
 
 - `?userid` must not be `None`
 - `?with_restart` must be `false`

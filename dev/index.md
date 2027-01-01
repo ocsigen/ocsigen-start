@@ -54,6 +54,8 @@ For implementing users, a database is needed. Specifically, we use [PostgreSQL](
 
 The same database can be used for the specific needs of the application at hand. For that, add new tables to `PROJECT_NAME.sql`, keeping it replayable. The tables of Ocsigen Start should remain in place for it to work correctly.
 
+When a table references `ocsigen_start.users`, choose what happens when [`Os.User.delete`](./ocsigen-start.server/Os-User.md#val-delete) deletes a user. With `ON DELETE CASCADE`, the rows of the user are deleted too. By default, they prevent the deletion: use the argument `?before` to archive or anonymise them first. This function needs the `ocsigen_start.sql` of the same version of Ocsigen Start.
+
 ### Internationalization (i18n)
 
 The template is available in multiple languages (English and French) using [ocsigen-i18n](https://github.com/ocsigen/ocsigen-i18n). The translations used in the template are defined in the files `assets/PROJECT_NAME_i18n.tsv` and, for the demo, `assets/PROJECT_NAME_Demo_i18n.tsv`. Dune rules in `lib/dune` generate the Eliom modules `PROJECT_NAME_i18n` and `PROJECT_NAME_Demo_i18n`, and generate them again whenever a TSV file changes.

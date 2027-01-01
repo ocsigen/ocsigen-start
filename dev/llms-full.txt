@@ -61,6 +61,8 @@ For implementing users, a database is needed. Specifically, we use [PostgreSQL](
 
 The same database can be used for the specific needs of the application at hand. For that, add new tables to `PROJECT_NAME.sql`, keeping it replayable. The tables of Ocsigen Start should remain in place for it to work correctly.
 
+When a table references `ocsigen_start.users`, choose what happens when [`Os.User.delete`](./ocsigen-start.server/Os-User.md#val-delete) deletes a user. With `ON DELETE CASCADE`, the rows of the user are deleted too. By default, they prevent the deletion: use the argument `?before` to archive or anonymise them first. This function needs the `ocsigen_start.sql` of the same version of Ocsigen Start.
+
 ### Internationalization (i18n)
 
 The template is available in multiple languages (English and French) using [ocsigen-i18n](https://github.com/ocsigen/ocsigen-i18n). The translations used in the template are defined in the files `assets/PROJECT_NAME_i18n.tsv` and, for the demo, `assets/PROJECT_NAME_Demo_i18n.tsv`. Dune rules in `lib/dune` generate the Eliom modules `PROJECT_NAME_i18n` and `PROJECT_NAME_Demo_i18n`, and generate them again whenever a TSV file changes.
@@ -4097,6 +4099,14 @@ val remove_email_from_user : userid:Types.User.id -> email:string -> unit Lwt.t
 `remove_email_from_user ~userid ~email` removes the email `email` from the emails list of user with ID `userid`. If `email` is the main email, it fails with [`Main_email_removal_attempt`](./Os-Db.md#exception-Main_email_removal_attempt).
 
 ```ocaml
+val delete : 
+  ?before:(PGOCaml.pa_pg_data PGOCaml.t -> unit Lwt.t) ->
+  Types.User.id ->
+  bool Lwt.t
+```
+See [`Os.User.delete`](./Os-User.md#val-delete). Returns `false` if there is no such user.
+
+```ocaml
 val get_language : Types.User.id -> string option Lwt.t
 ```
 `get_language userid` returns the language of the user with ID `userid`
@@ -6709,11 +6719,12 @@ val disconnect_all :
   ?sitedata:Eliom.Common.sitedata ->
   ?userid:Types.User.id ->
   ?user_indep:bool ->
+  ?forget:bool ->
   ?with_restart:bool ->
   unit ->
   unit Lwt.t
 ```
-Close all sessions of current user (or `userid` if present). If `?user_indep` is `true` (default), will also affect `user_indep_session_scope`. If `?with_restart` is `true` (default), will also restart the client. If you do not call the function during a request or during the initialisation phase of the Eliom module:
+Close all sessions of current user (or `userid` if present). If `?user_indep` is `true` (default), will also affect `user_indep_session_scope`. If `?forget` is `true` (`false` by default), will also discard the data of scope `Eliom.Common.default_group_scope`, like the tips already seen. If `?with_restart` is `true` (default), will also restart the client. If you do not call the function during a request or during the initialisation phase of the Eliom module:
 
 - `?userid` must not be `None`
 - `?with_restart` must be `false`
@@ -7286,6 +7297,18 @@ val update_avatar : userid:Types.User.id -> avatar:string -> unit Lwt.t
 val update_language : userid:Types.User.id -> language:string -> unit Lwt.t
 ```
 `update_language ~userid ~language` updates the language of the user with ID `userid`.
+
+```ocaml
+val delete : 
+  ?before:(Db.PGOCaml.pa_pg_data Db.PGOCaml.t -> unit Lwt.t) ->
+  Types.User.id ->
+  unit Lwt.t
+```
+`delete userid` deletes the user, with their emails, phone numbers, activation links and memberships. What happens to the rows of the application that reference `ocsigen_start.users` depends on its tables: they are deleted if the foreign key says `ON DELETE CASCADE`. By default, they prevent the deletion, which fails with `Db.PGOCaml.PostgreSQL_Error` and deletes nothing. It is the same if the database has the tables of an older version of `ocsigen_start.sql`. If there is no such user, it fails with [`No_such_user`](./#exception-No_such_user).
+
+`before` is executed just before, in the same transaction, for example to archive what the law requires to keep. It must write with the connection that it receives: on another one, a change that concerns the user would wait for the end of the transaction, for ever. By default, it does nothing. If it fails, nothing is deleted.
+
+Afterwards, close the sessions of the user and discard their data, which are not in these tables: `Session.disconnect_all ~forget:true ()` if they delete their own account, or `Session.disconnect_all ~userid ~forget:true ~with_restart:false ()` if somebody else does. Do it only then, for the user to stay connected if the deletion fails. The image of the avatar is not deleted.
 
 ```ocaml
 val is_registered : string -> bool Lwt.t
