@@ -59,7 +59,8 @@ val confirm_code_signup_no_connect :
 
 val confirm_code : Types.User.id -> string -> (unit, code_error) result Lwt.t
 (** Confirm validation code and add extra phone to account of the given
-    user *)
+    user. It does not check their password: call
+    {!Current_user.check_current_password} before. *)
 
 [%%shared.start]
 
@@ -67,14 +68,25 @@ type sms_error = [`Ownership | sms_error_core]
 
 val request_code : string -> (unit, sms_error) result Lwt.t
 (** Send a validation code for a new phone number (corresponds to
-    [confirm_code_signup] and [confirm_code_extra]). *)
+    [confirm_code_signup]). *)
+
+val request_code_extra :
+     current_password:string option
+  -> string
+  -> (unit, [sms_error | User.current_password_error]) result Lwt.t
+(** Same as {!request_code}, to add a phone number to the account of the
+    currently connected user (corresponds to [confirm_code_extra]). The password
+    is checked with {!Current_user.check_current_password}. *)
 
 val request_recovery_code : string -> (unit, sms_error) result Lwt.t
 (** Send a validation code for recovering an existing address. *)
 
-val confirm_code_extra : string -> (unit, code_error) result Lwt.t
+val confirm_code_extra :
+     current_password:string option
+  -> string
+  -> (unit, [code_error | User.current_password_error]) result Lwt.t
 (** Confirm validation code and add extra phone to account of the currently
-    connected user*)
+    connected user. The password is checked again. *)
 
 val confirm_code_signup :
      first_name:string

@@ -145,7 +145,10 @@ let confirm_code_signup_service =
 
 let confirm_code_extra_service =
   Eliom.Service.create ~name:"confirm_code_extra" ~path:Eliom.Service.No_path
-    ~meth:(Eliom.Service.Post (unit, string "number"))
+    ~meth:
+      (Eliom.Service.Post
+         (unit, string "number" ** opt (string "current_password"))
+      )
     ()
 
 let confirm_code_recovery_service =

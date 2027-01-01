@@ -499,6 +499,10 @@ let%client input_popup ?(button_label = "OK") f =
   let* _ = Ot.Popup.popup ~close_button:[Icons.F.close ()] ~onclose content in
   closed
 
+let%client string_of_password_error = function
+  | `Current_password_needed -> "Your current password is needed"
+  | `Wrong_password -> "Wrong password"
+
 let%client confirm_code_popup ~dest f =
   let error message =
     Msg.msg ~level:`Err ~duration:2. message;
@@ -531,6 +535,8 @@ let%client confirm_code_popup ~dest f =
       | Error `Ownership ->
           Lwt.return
             (`Close (fun () -> error "This phone number can no longer be used."))
+      | Error (#User.current_password_error as e) ->
+          Lwt.return (`Close (fun () -> error (string_of_password_error e)))
     )
     (fun exn ->
       Logs.err (fun fmt ->
@@ -563,25 +569,40 @@ let%client sms_error error =
   );
   Lwt.return_unit
 
-let%client request_activation_code_wrapper number f =
-  Lwt.bind (Connect_phone.request_code number) (function
-    | Ok () -> f ()
-    | Error `Ownership ->
-        Msg.msg ~level:`Err ~duration:2. "Phone taken";
-        Lwt.return_unit
-    | Error ((`Unknown | `Send | `Limit | `Invalid_number) as error) ->
-        sms_error error
-  )
+let%client request_activation_code_wrapper request f =
+  Lwt.try_bind
+    (fun () -> request)
+    (function
+      | Ok () -> f ()
+      | Error (#User.current_password_error as e) ->
+          Msg.msg ~level:`Err ~duration:2. (string_of_password_error e);
+          Lwt.return_unit
+      | Error `Ownership ->
+          Msg.msg ~level:`Err ~duration:2. "Phone taken";
+          Lwt.return_unit
+      | Error ((`Unknown | `Send | `Limit | `Invalid_number) as error) ->
+          sms_error error
+      )
+    (fun exn ->
+      Logs.err (fun fmt ->
+          fmt "Cannot ask for a code: %s" (Printexc.to_string exn)
+      );
+      sms_error `Unknown
+    )
 
 let%client confirm_code_signup_handler
     () (first_name, (last_name, (password, number))) =
-  request_activation_code_wrapper number @@ fun () ->
+  request_activation_code_wrapper (Connect_phone.request_code number)
+  @@ fun () ->
   confirm_code_popup ~dest:`Main @@ fun code ->
   Connect_phone.confirm_code_signup ~first_name ~last_name ~code ~password ()
 
-let%client confirm_code_extra_handler () number =
-  request_activation_code_wrapper number @@ fun () ->
-  confirm_code_popup ~dest:`Settings Connect_phone.confirm_code_extra
+let%client confirm_code_extra_handler () (number, current_password) =
+  request_activation_code_wrapper
+    (Connect_phone.request_code_extra ~current_password number)
+  @@ fun () ->
+  confirm_code_popup ~dest:`Settings
+    (Connect_phone.confirm_code_extra ~current_password)
 
 let%client confirm_code_recovery_handler () number =
   Lwt.bind (Connect_phone.request_recovery_code number) (function

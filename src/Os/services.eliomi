@@ -266,7 +266,7 @@ val confirm_code_signup_service :
 
 val confirm_code_extra_service :
   ( unit
-  , string
+  , string * string option
   , Eliom.Service.post
   , Eliom.Service.non_att
   , Eliom.Service.co
@@ -275,11 +275,13 @@ val confirm_code_extra_service :
   , [`WithoutSuffix]
   , unit
   , [`One of string] Eliom.Parameter.param_name
+    * [`One of string] Eliom.Parameter.param_name
   , Eliom.Service.non_ocaml
   )
   Eliom.Service.t
 (** Confirm SMS activation code and (if valid) add new phone number to
-    user's account. *)
+    user's account. The parameters are the number and the current password, if
+    it is needed (see {!Current_user.needs_current_password}). *)
 
 val confirm_code_recovery_service :
   ( unit

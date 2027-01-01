@@ -116,10 +116,11 @@ val confirm_code_signup_handler :
     them with [Eliom.Registration.Action.register ~options:`NoReload]:
     otherwise, the page is loaded again, which hides their messages. *)
 
-val confirm_code_extra_handler : unit -> string -> unit Lwt.t
-(** [confirm_code_extra_handler () number] is like
+val confirm_code_extra_handler : unit -> string * string option -> unit Lwt.t
+(** [confirm_code_extra_handler () (number, current_password)] is like
     [confirm_code_signup_handler] but for adding an additional number to
-    the account. The new phone is added to the account. *)
+    the account. The new phone is added to the account, if [current_password] is
+    right, or not needed (see {!Current_user.needs_current_password}). *)
 
 val confirm_code_recovery_handler : unit -> string -> unit Lwt.t
 (** [confirm_code_recovery_handler () number] is like

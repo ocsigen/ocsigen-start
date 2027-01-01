@@ -173,6 +173,19 @@ let%rpc request_code (number : string) : (unit, sms_error) result Lwt.t =
   then Lwt.return_error `Ownership
   else request_code activation_code_ref number
 
+let%server with_current_password current_password f =
+  let* checked = Current_user.check_current_password current_password in
+  match checked with
+  | Error (#User.current_password_error as error) -> Lwt.return_error error
+  | Ok () -> f ()
+
+let%rpc request_code_extra ~(current_password : string option) (number : string)
+    : (unit, [sms_error | User.current_password_error]) result Lwt.t =
+  with_current_password current_password @@ fun () ->
+  ( request_code number
+    :> (unit, [sms_error | User.current_password_error]) result Lwt.t
+  )
+
 let%server confirm_code myid code =
   match use_code activation_code_ref code with
   | Error e -> Lwt.return_error e
@@ -180,9 +193,13 @@ let%server confirm_code myid code =
       let* added = Db.Phone.add myid number in
       if added then Lwt.return_ok () else Lwt.return_error `Ownership
 
-let%rpc confirm_code_extra myid (code : string) :
-    (unit, code_error) result Lwt.t =
-  confirm_code myid code
+let%rpc confirm_code_extra
+    myid ~(current_password : string option) (code : string) :
+    (unit, [code_error | User.current_password_error]) result Lwt.t =
+  with_current_password current_password @@ fun () ->
+  ( confirm_code myid code
+    :> (unit, [code_error | User.current_password_error]) result Lwt.t
+  )
 
 let%server confirm_code_signup_no_connect
     ~first_name ~last_name ~code ~password () =

@@ -16,9 +16,9 @@ let () =
 
 let wrong_code () = if !sent = "000000" then "000001" else "000000"
 
-let new_user number =
+let new_user ?password number =
   request (new_browser ()) (fun _ ->
-      let* user = Os.User.create ~firstname:"" ~lastname:"" () in
+      let* user = Os.User.create ?password ~firstname:"" ~lastname:"" () in
       let userid = Os.User.userid_of_user user in
       let* _ = Os.Db.Phone.add userid number in
       Lwt.return userid
@@ -123,7 +123,7 @@ let adding_a_number () =
   let* userid = new_user "+33600000004" in
   let browser = new_browser () in
   let* () = request browser (fun _ -> Os.Session.connect userid) in
-  let add = Phone.confirm_code_extra in
+  let add = Phone.confirm_code_extra ~current_password:None in
   let* () = ask "new number" Phone.request_code browser "+33600000005" in
   let old = !sent in
   let* () =
@@ -145,6 +145,48 @@ let adding_a_number () =
     ["+33600000004"; "+33600000006"]
     (List.sort String.compare numbers);
   Lwt.return_unit
+
+(* The current password is needed for both steps *)
+let adding_with_password () =
+  let* userid = new_user ~password:"secret" "+33600000020" in
+  let browser = new_browser () in
+  let* () = request browser (fun _ -> Os.Session.connect userid) in
+  let number = "+33600000021" in
+  let needed = Error `Current_password_needed in
+  let wrong = Error `Wrong_password in
+  let ask_code name expected current_password =
+    ask name ~expected
+      (Phone.request_code_extra ~current_password)
+      browser number
+  in
+  sent := "";
+  let* () = ask_code "code, no password" needed None in
+  let* () = ask_code "code, wrong password" wrong (Some "wrong") in
+  check "no SMS" "" !sent;
+  let* () = ask_code "code, right password" (Ok ()) (Some "secret") in
+  let add name expected current_password =
+    confirm name expected
+      (Phone.confirm_code_extra ~current_password)
+      browser !sent
+  in
+  let* () = add "no password" needed None in
+  let* () = add "wrong password" wrong (Some "wrong") in
+  let* numbers = request browser (fun _ -> Os.Db.Phone.get_list userid) in
+  check "no number added" ["+33600000020"] numbers;
+  let* () = add "right password" (Ok ()) (Some "secret") in
+  (* After a recovery *)
+  let* () =
+    request browser (fun _ ->
+        Os.Current_user.allow_new_password ();
+        Lwt.return_unit
+    )
+  in
+  let* () =
+    ask "code, after a recovery"
+      (Phone.request_code_extra ~current_password:None)
+      browser "+33600000022"
+  in
+  add "after a recovery" (Ok ()) None
 
 (* Two visitors ask for a code for the same number *)
 let taken_number () =
@@ -250,6 +292,7 @@ let () =
         ; too_many_attempts
         ; signing_up
         ; adding_a_number
+        ; adding_with_password
         ; taken_number
         ; too_many_sms
         ; failing_sms
