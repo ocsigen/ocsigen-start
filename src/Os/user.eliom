@@ -32,6 +32,11 @@ type t = Types.User.t =
   }
 [@@deriving json]]
 
+type%shared current_password_error = [`Current_password_needed | `Wrong_password]
+
+type%shared password_error =
+  [`Passwords_do_not_match | `Empty_password | current_password_error]
+
 [%%server
 exception Already_exists of Types.User.id
 exception No_such_user]

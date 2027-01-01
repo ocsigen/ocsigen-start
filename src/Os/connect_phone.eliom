@@ -225,6 +225,7 @@ let%rpc confirm_code_recovery (code : string) : (unit, code_error) result Lwt.t
       match userid with
       | Some userid ->
           let* () = Session.connect userid in
+          Current_user.allow_new_password ();
           Lwt.return_ok ()
       | None -> Lwt.return_error `Ownership
     )

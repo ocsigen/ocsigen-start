@@ -1,4 +1,22 @@
 ===== dev =====
+* The current password is needed to change the password. It is not needed when
+  there is none yet, nor just after the recovery of the account by email or SMS
+  (once, in the next 15 minutes). The manual says how to adapt an application.
+** Os.Services.set_password_service has a new parameter: the current password.
+** Os.Handlers.set_password_handler takes this parameter too, and returns a
+   result: the application displays the message. It is now available on both
+   sides, without the userid. It replaces set_password_rpc.
+** Os.Handlers.set_personal_data_handler is also available on both sides,
+   without the userid. It no longer replaces an existing password, except
+   after the recovery of the account.
+** Os.User_view.password_form: new arguments ~needs_current_password, to ask for
+   the current password, and ?a_placeholder_current_pwd.
+** New functions Os.Current_user.needs_current_password,
+   check_current_password, update_password and allow_new_password. New types
+   Os.User.password_error and current_password_error.
+** Template: the settings page asks for the current password, and says whether the
+   password is changed. It has a button for the users who do not remember it.
+* When the password changes, the other sessions of the user are closed.
 * Os.Handlers.action_link_handler: when a link connects the user, the key no
   longer stays in the URL of the page. Because of it, the forms of this page were
   sent twice. On the web, the answer is now a redirection: a message that

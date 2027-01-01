@@ -97,14 +97,17 @@ let%server action_link_service =
     ~meth:(Eliom.Service.Get (Eliom.Parameter.string "actionkey"))
     ()
 
-(** A POST service to update the password. An update password action is
-    associated with the confirmation password.
+(** A POST service to update the password. The parameters are the current
+    password, if needed, then the new one and its confirmation.
     See {!Handlers.set_password_handler} for a default handler. *)
 let%server set_password_service =
   Eliom.Service.create ~name:"set_password" ~path:Eliom.Service.No_path
     ~meth:
       (Eliom.Service.Post
-         (Eliom.Parameter.unit, string "password" ** string "password2")
+         ( Eliom.Parameter.unit
+         , opt (string "current_password")
+           ** string "password" ** string "password2"
+         )
       )
     ()
 

@@ -31,33 +31,66 @@ let%client storage () =
     (fun v -> v)
 
 (* Set personal data *)
-let%server set_personal_data_handler
-    myid () (((firstname, lastname), (pwd, pwd2)) as pd) =
-  if firstname = "" || lastname = "" || pwd <> pwd2
-  then (
+let%server set_personal_data (((firstname, lastname), (pwd, pwd2)) as pd) =
+  let wrong_data () =
     Eliom.Reference.Volatile.set Msg.wrong_pdata (Some pd);
     Lwt.return_unit
-  )
+  in
+  if firstname = "" || lastname = "" || pwd <> pwd2
+  then wrong_data ()
   else
-    let* user = User.user_of_userid myid in
-    let open Types.User in
-    let record = {user with fn = firstname; ln = lastname} in
-    User.update' ~password:pwd record
+    (* This form is for a user who has no password yet. If there is one, it must
+       be the one that they give. *)
+    let* needs_current_password = Current_user.needs_current_password () in
+    let* result =
+      if needs_current_password
+      then
+        ( Current_user.check_current_password (Some pwd)
+          :> (unit, User.password_error) result Lwt.t
+        )
+      else
+        ( Current_user.update_password ~current_password:None pwd
+          :> (unit, User.password_error) result Lwt.t
+        )
+    in
+    match result with
+    | Ok () ->
+        let* user = User.user_of_userid (Current_user.get_current_userid ()) in
+        User.update' Types.User.{user with fn = firstname; ln = lastname}
+    | Error `Wrong_password ->
+        Msg.msg ~level:`Err ~onload:true "Wrong password";
+        wrong_data ()
+    | Error
+        (`Passwords_do_not_match | `Empty_password | `Current_password_needed)
+      ->
+        wrong_data ()
 
-(* Set password handler *)
-let%server set_password_handler myid () (pwd, pwd2) =
-  if pwd <> pwd2
-  then (
-    Msg.msg ~level:`Err ~onload:true "Passwords do not match";
-    Lwt.return_unit
-  )
-  else
-    let* user = User.user_of_userid myid in
-    User.update' ~password:pwd user
+let%server set_personal_data_handler =
+  Session.connected_fun (fun _ () data -> set_personal_data data)
 
-(* Set password RPC *)
-let%rpc set_password_rpc myid (p : string * string) : unit Lwt.t =
-  set_password_handler myid () p
+let%rpc set_personal_data_rpc (data : (string * string) * (string * string)) :
+    unit Lwt.t =
+  set_personal_data data
+
+let%client set_personal_data_handler () = set_personal_data_rpc
+
+(* Set password *)
+let%server set_password (current_password, (password, confirmation)) =
+  if password = confirmation
+  then
+    ( Current_user.update_password ~current_password password
+      :> (unit, User.password_error) result Lwt.t
+    )
+  else Lwt.return_error `Passwords_do_not_match
+
+let%server set_password_handler =
+  Session.connected_fun (fun _ () passwords -> set_password passwords)
+
+let%rpc set_password_rpc (passwords : string option * (string * string)) :
+    (unit, User.password_error) result Lwt.t =
+  set_password passwords
+
+let%client set_password_handler () = set_password_rpc
 
 let%server generate_action_link_key
     ?(act_key = Ocsigen_base.Lib.make_cryptographic_safe_string ())
@@ -314,10 +347,15 @@ let%rpc action_link_handler_common myid_o (akey : string) :
         else Lwt.return_unit
       in
       (* A recovery always opens a new session *)
-      if autoconnect && (action = `PasswordReset || myid_o <> Some userid)
-      then
-        let* () = Session.connect userid in
-        Lwt.return `Restart_if_app
+      let connects =
+        autoconnect && (action = `PasswordReset || myid_o <> Some userid)
+      in
+      let* () = if connects then Session.connect userid else Lwt.return_unit in
+      (* Only for this action: a validation link does not recover an account. *)
+      if action = `PasswordReset && (connects || myid_o = Some userid)
+      then Current_user.allow_new_password ();
+      if connects
+      then Lwt.return `Restart_if_app
       else
         match action with
         | `Custom _s ->

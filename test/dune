@@ -22,9 +22,9 @@
   ocsipersist-pgsql.settings
   cohttp-lwt-unix))
 
-(test
- (name phone_codes)
- (modules phone_codes)
+(tests
+ (names password phone_codes)
+ (modules password phone_codes)
  (package ocsigen-start)
  (deps ../template.distillery/ocsigen_start.sql)
  (enabled_if %{bin-available:psql})

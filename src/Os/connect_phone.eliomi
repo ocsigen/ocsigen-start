@@ -88,7 +88,8 @@ val confirm_code_signup :
 
 val confirm_code_recovery : string -> (unit, code_error) result Lwt.t
 (** Confirm validation code and recover account. We redirect to the
-    settings page for setting a new password. *)
+    settings page for setting a new password: the current one is not needed (see
+    {!Current_user.needs_current_password}). *)
 
 val connect :
      keepmeloggedin:bool

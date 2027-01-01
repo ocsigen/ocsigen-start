@@ -257,40 +257,53 @@ let%shared username user =
   div ~a:[a_class ["os_username"]] n
 
 let%shared password_form
-    ?(a_placeholder_pwd = "password")
+    ?(a_placeholder_current_pwd = "current password")
+    ?(a_placeholder_pwd = "new password")
     ?(a_placeholder_confirmation = "retype your password")
     ?(text_send_button = "Send")
     ?a
+    ~needs_current_password
     ~service
     () =
+  let password_input ~autocomplete ~placeholder name =
+    D.Form.input
+      ~a:
+        [ a_required ()
+        ; a_autocomplete (`Tokens [autocomplete])
+        ; a_placeholder placeholder
+        ]
+      ~input_type:`Password ~name D.Form.string
+  in
   D.Form.post_form ?a ~service
-    (fun (pwdn, pwd2n) ->
+    (fun (current_pwdn, (pwdn, pwd2n)) ->
+      let current =
+        if needs_current_password
+        then
+          [ password_input ~autocomplete:"current-password"
+              ~placeholder:a_placeholder_current_pwd current_pwdn
+          ]
+        else []
+      in
       let pass1 =
-        D.Form.input
-          ~a:
-            [a_required (); a_autocomplete `Off; a_placeholder a_placeholder_pwd]
-          ~input_type:`Password ~name:pwdn D.Form.string
+        password_input ~autocomplete:"new-password"
+          ~placeholder:a_placeholder_pwd pwdn
       in
       let pass2 =
-        D.Form.input
-          ~a:
-            [ a_required ()
-            ; a_autocomplete `Off
-            ; a_placeholder a_placeholder_confirmation
-            ]
-          ~input_type:`Password ~name:pwd2n D.Form.string
+        password_input ~autocomplete:"new-password"
+          ~placeholder:a_placeholder_confirmation pwd2n
       in
       ignore
         [%client
           ( check_password_confirmation ~password:~%pass1 ~confirmation:~%pass2
             : unit
           )];
-      [ pass1
-      ; pass2
-      ; D.Form.input ~input_type:`Submit
-          ~a:[a_class ["button"]]
-          ~value:text_send_button D.Form.string
-      ]
+      current
+      @ [ pass1
+        ; pass2
+        ; D.Form.input ~input_type:`Submit
+            ~a:[a_class ["button"]]
+            ~value:text_send_button D.Form.string
+        ]
     )
     ()
 

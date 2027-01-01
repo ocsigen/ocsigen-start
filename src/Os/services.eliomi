@@ -181,7 +181,7 @@ val action_link_service :
 
 val set_password_service :
   ( unit
-  , string * string
+  , string option * (string * string)
   , Eliom.Service.post
   , Eliom.Service.non_att
   , Eliom.Service.co
@@ -190,14 +190,16 @@ val set_password_service :
   , [`WithoutSuffix]
   , unit
   , [`One of string] Eliom.Parameter.param_name
-    * [`One of string] Eliom.Parameter.param_name
+    * ( [`One of string] Eliom.Parameter.param_name
+      * [`One of string] Eliom.Parameter.param_name
+      )
   , Eliom.Service.non_ocaml
   )
   Eliom.Service.t
-(** A POST service to update the password. An update password action is
-    associated with the confirmation password.
-    See [Handlers.set_password_handler] (server side) for a default
-    handler.
+(** A POST service to update the password. The parameters are the current
+    password, if it is needed (see {!Current_user.needs_current_password}), then
+    the new one and its confirmation.
+    See {!Handlers.set_password_handler} for a default handler.
  *)
 
 val add_email_service :

@@ -35,6 +35,15 @@ type t = Types.User.t =
 [@@deriving json]
 (** Type alias to {!Types.User.t} to allow to use [User.t]. *)
 
+type current_password_error = [`Current_password_needed | `Wrong_password]
+(** Why a sensitive action is refused: the current password is not given (see
+    {!Current_user.needs_current_password}), or not the right one *)
+
+type password_error =
+  [`Passwords_do_not_match | `Empty_password | current_password_error]
+(** Why a password has not been changed. [`Passwords_do_not_match] means that
+    the confirmation is not the same. *)
+
 [%%server.start]
 
 exception Already_exists of Types.User.id
@@ -225,18 +234,22 @@ val update :
   -> unit Lwt.t
 (** [update ?password ?avatar ?language ~firstname ~lastname userid] update the
     given information of the user with ID [userid]. Only given information are
-    updated.
+    updated. To change the password of the current user, prefer
+    {!Current_user.update_password}: here, nothing is checked, and the sessions
+    stay open.
  *)
 
 val update' : ?password:string -> Types.User.t -> unit Lwt.t
-(** Another version of [update] using a type {!Types.User.t} instead of
+(** Another version of {!update} using a type {!Types.User.t} instead of
     label.
  *)
 
 val update_password : userid:Types.User.id -> password:string -> unit Lwt.t
 (** [update_password ~userid ~password] updates the password only. [password]
     must not be hashed: it is done by the function [f_crypt] of the tuple
-    {!Db.pwd_crypt_ref}.
+    {!Db.pwd_crypt_ref}. For the current user, prefer
+    {!Current_user.update_password}: here, nothing is checked, and the sessions
+    stay open.
  *)
 
 val update_avatar : userid:Types.User.id -> avatar:string -> unit Lwt.t

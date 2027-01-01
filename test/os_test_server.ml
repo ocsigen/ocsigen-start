@@ -9,9 +9,16 @@ type browser =
 
 let new_browser () = {cookies = []; tab_cookies = []}
 
+let keep_cookies keep browser =
+  { cookies = List.filter (fun (name, _) -> keep name) browser.cookies
+  ; tab_cookies = []
+  }
+
+type action =
+  {before : unit -> unit Lwt.t; run : Os.Types.User.id option -> unit Lwt.t}
+
 (* What the requests must run. The parameter of the service is the key. *)
-let requests : (int, Os.Types.User.id option -> unit Lwt.t) Hashtbl.t =
-  Hashtbl.create 16
+let requests : (int, action) Hashtbl.t = Hashtbl.create 16
 
 let service =
   Eliom.Service.create ~path:(Eliom.Service.Path ["run"])
@@ -19,12 +26,16 @@ let service =
     ()
 
 let () =
-  Eliom.Registration.String.register ~service
-    (Os.Session.Opt.connected_fun (fun myid_o n () ->
-         let* () = Hashtbl.find requests n myid_o in
-         Lwt.return ("", "text/plain")
-     )
-    )
+  Eliom.Registration.String.register ~service (fun n () ->
+      let {before; run} = Hashtbl.find requests n in
+      let* () = before () in
+      Os.Session.Opt.connected_fun
+        (fun myid_o () () ->
+          let* () = run myid_o in
+          Lwt.return ("", "text/plain")
+        )
+        () ()
+  )
 
 (* The tests have no application, which usually registers these services *)
 let () =
@@ -79,22 +90,23 @@ let headers browser =
 let ctx = ref None
 let last_request = ref 0
 
-let request browser f =
+let request ?(before = Lwt.return) browser f =
   incr last_request;
   let n = !last_request in
   let result, resolver = Lwt.wait () in
-  Hashtbl.replace requests n (fun myid_o ->
-      Lwt.try_bind
-        (fun () -> f myid_o)
-        (fun v ->
-          Lwt.wakeup_later resolver v;
-          Lwt.return_unit
-        )
-        (fun exn ->
-          Lwt.wakeup_later_exn resolver exn;
-          Lwt.return_unit
-        )
-  );
+  let run myid_o =
+    Lwt.try_bind
+      (fun () -> f myid_o)
+      (fun v ->
+        Lwt.wakeup_later resolver v;
+        Lwt.return_unit
+      )
+      (fun exn ->
+        Lwt.wakeup_later_exn resolver exn;
+        Lwt.return_unit
+      )
+  in
+  Hashtbl.replace requests n {before; run};
   let* response, body =
     Cohttp_lwt_unix.Client.get ?ctx:!ctx ~headers:(headers browser)
       (Uri.of_string (Printf.sprintf "http://%s/run?request=%d" host n))
@@ -114,6 +126,10 @@ let check name expected result =
     has_failed := true;
     prerr_endline ("FAILED: " ^ name)
   )
+
+let check_connected name userid_o browser =
+  let* myid_o = request browser Lwt.return in
+  check name userid_o myid_o; Lwt.return_unit
 
 let execute ?(stdout = Filename.null) command arguments =
   let command = Filename.quote_command command arguments ~stdout in

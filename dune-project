@@ -2,7 +2,7 @@
 
 (name ocsigen-start)
 
-(version 9.0.0)
+(version 10.0.0~dev)
 
 (generate_opam_files true)
 

@@ -32,10 +32,6 @@ let confirm name expected f browser code =
   let* result = request browser (fun _ -> f code) in
   check name expected result; Lwt.return_unit
 
-let check_connected name userid_o browser =
-  let* myid_o = request browser Lwt.return in
-  check name userid_o myid_o; Lwt.return_unit
-
 let sign_up code =
   Phone.confirm_code_signup ~first_name:"Ada" ~last_name:"L" ~code
     ~password:"pwd" ()
