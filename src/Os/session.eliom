@@ -159,10 +159,12 @@ let disconnect_all
       (* We close the group only to forget the user, as it may contain user
          data. Otherwise, we close all sessions from group instead. *)
       let group_name = Int64.to_string userid in
+      (* The persistent sessions first: otherwise, a request received meanwhile
+         would find one, and open the volatile session again. *)
       let states =
-        [ Eliom.State.Ext.volatile_data_group_state
+        [ Eliom.State.Ext.persistent_data_group_state
             ~scope:Eliom.Common.default_group_scope group_name
-        ; Eliom.State.Ext.persistent_data_group_state
+        ; Eliom.State.Ext.volatile_data_group_state
             ~scope:Eliom.Common.default_group_scope group_name
         ; Eliom.State.Ext.service_group_state
             ~scope:Eliom.Common.default_group_scope group_name
@@ -279,6 +281,17 @@ let check_allow_deny userid allow deny =
     let* () = denied_request_action (Some userid) in
     Lwt.fail Permission_denied
 
+(* Reads the persistent session of the browser again in the database: it may have
+   been closed since the beginning of the request. *)
+let persistent_session_is_open () =
+  let* state = Eliom.State.Ext.current_persistent_data_state () in
+  Lwt.catch
+    (fun () ->
+      let* _ = Eliom.State.Ext.get_persistent_cookie_info state in
+      Lwt.return_true
+    )
+    (function Not_found -> Lwt.return_false | exn -> Lwt.reraise exn)
+
 let get_session () =
   let uids = Eliom.State.get_volatile_data_session_group () in
   let get_uid uid =
@@ -299,7 +312,14 @@ let get_session () =
                 () =
               connect_volatile (Int64.to_string uid)
             in
-            Lwt.return_some uid
+            (* After connect_volatile: if the persistent session is still
+               open, the one who closes it will see the volatile one. *)
+            let* is_open = persistent_session_is_open () in
+            if is_open
+            then Lwt.return_some uid
+            else
+              let* () = disconnect () in
+              Lwt.return_none
         | None -> Lwt.return_none
       )
     | Some uid ->

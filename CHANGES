@@ -1,4 +1,6 @@
 ===== dev =====
+* Os.Session.disconnect_all: a browser that sent a request at the same time could
+  stay connected.
 * Os.Connect_phone: the codes sent by SMS have 6 digits instead of 4. A code
   works once, for 10 minutes, and is cancelled after 3 wrong attempts. At most
   10 SMS a day are sent to a number: this needs the new ocsigen_start.sql (see
