@@ -115,7 +115,7 @@ Various modules for producing icons, messages, custom pages, tips, connection fo
 - [`Os.Page`](./ocsigen-start.server/Os-Page.md): utilities for building HTML pages that follow the standard Ocsigen Start layout.
 - [`Os.Tips`](./ocsigen-start.server/Os-Tips.md): display tips to the user.
 - [`Os.User_view`](./ocsigen-start.server/Os-User_view.md): functions for creating password forms and other common UI elements appearing in applications and for managing the user connection box.
-- [`Os.Uploader`](./ocsigen-start.server/Os-Uploader.md): ImageMagick-based tools for manipulating avatars.
+- [`Os.Uploader`](./ocsigen-start.server/Os-Uploader.md): ImageMagick-based tools to crop and reduce the pictures that users send, such as avatars.
 
 ### Users and groups
 
