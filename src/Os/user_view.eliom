@@ -315,31 +315,31 @@ let%shared upload_pic_link
            ( fun _ ->
                Lwt.async (fun () ->
                    ~%onclick ();
+                   (* After an error, the popup stays open to try again. *)
                    let upload_service ?progress ?cropping file =
-                     Ot.Picture_uploader.ocaml_service_upload ?progress
-                       ?cropping ~service:~%service ~arg:() file
+                     Lwt.catch
+                       (fun () ->
+                         Ot.Picture_uploader.ocaml_service_upload ?progress
+                           ?cropping ~service:~%service ~arg:() file
+                       )
+                       (fun exn ->
+                         Msg.msg ~level:`Err "Error while uploading the picture";
+                         Lwt.reraise exn
+                       )
                    in
-                   Lwt.catch
-                     (fun () ->
-                       ignore
-                       @@ Ot.Popup.popup
-                            ~close_button:[Icons.F.close ()]
-                            ~onclose:(fun () ->
-                              Eliom.Client.change_page
-                                ~service:Eliom.Service.reload_action () ()
-                            )
-                            (fun close ->
-                              Ot.Picture_uploader.mk_form ~crop:~%crop
-                                ~input:~%input ~submit:~%submit
-                                ~after_submit:close upload_service
-                            );
-                       Lwt.return_unit
-                     )
-                     (fun exn ->
-                       Msg.msg ~level:`Err "Error while uploading the picture";
-                       Logs.info (fun fmt -> fmt "→ %s" (Printexc.to_string exn));
-                       Lwt.return_unit
-                     )
+                   let* _ =
+                     Ot.Popup.popup
+                       ~close_button:[Icons.F.close ()]
+                       ~onclose:(fun () ->
+                         Eliom.Client.change_page
+                           ~service:Eliom.Service.reload_action () ()
+                       )
+                       (fun close ->
+                         Ot.Picture_uploader.mk_form ~crop:~%crop ~input:~%input
+                           ~submit:~%submit ~after_submit:close upload_service
+                       )
+                   in
+                   Lwt.return_unit
                )
              : _
            )]

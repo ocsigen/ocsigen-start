@@ -1,0 +1,15 @@
+jpeg: 40
+png: 40
+gif: 40
+animation: 40
+svg: unknown format
+start of a jpeg: unknown format
+turned: 200x400
+at most 100x100: 50x100, metadata: false
+at most 1000x1000: 200x400, metadata: false
+all: 200x400, white: 0
+without the top: 200x200, white: 1
+square: 200x200, white: 1
+square at the bottom: 100x100, white: 1
+nothing: invalid argument
+outside: 200x400, white: 0

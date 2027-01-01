@@ -6,6 +6,22 @@
   user go.
 * Os.Session.disconnect_all: new argument ?forget, to also discard the data of
   the group of the user.
+* Os.Uploader: ImageMagick no longer guesses the format of a picture. When it
+  did, a user could send an SVG file that included another picture of the
+  server. The accepted formats are JPEG, PNG, GIF, WebP, AVIF and HEIC. For
+  other files, there is a new exception Unknown_format.
+* Os.Uploader: the portrait photos of a phone are no longer distorted, nor cropped
+  in the wrong place. The size of an image is now the one that is displayed,
+  once the image has been turned as the camera says. The position of the
+  cropping is exact, instead of rounded to one percent, and the image is not
+  stretched any more to have the ratio. crop_image checks its arguments, and no
+  longer raises Error_while_resizing.
+* Os.Uploader: the images keep their colour profile.
+* Os.Uploader: new function shrink_image, and new argument ?max_size of
+  crop_image and record_image, to reduce a picture that is too large without
+  distortion.
+* Os.User_view.upload_pic_link displays a message when the upload fails. Its
+  popup stays open.
 * Os.Page: in connected_page and Opt.connected_page, the fallback is no
   longer called again when it raises. If it raised Permission_denied, it
   was called again with Permission_denied (on the server). In
