@@ -156,8 +156,8 @@ let postgresql_directory () =
 
 let user = "os_test"
 
-(* The database only listens on a socket of [directory] *)
-let start_database ~programs ~sql directory =
+(* The database only listens on a socket of the directory [sockets] *)
+let start_database ~programs ~sql ~sockets directory =
   let data = Filename.concat directory "database" in
   let pg_ctl arguments =
     execute (Filename.concat programs "pg_ctl") (["-D"; data] @ arguments)
@@ -175,7 +175,8 @@ let start_database ~programs ~sql directory =
     ; "--locale=C"
     ; "--no-sync"
     ];
-  let options = Printf.sprintf "-F -c listen_addresses= -k %s" directory in
+  (* pg_ctl gives them to a shell *)
+  let options = "-F -c listen_addresses= -k " ^ Filename.quote sockets in
   pg_ctl
     [ "-w"
     ; "-l"
@@ -188,7 +189,7 @@ let start_database ~programs ~sql directory =
   execute "psql"
     [ "-q"
     ; "-h"
-    ; directory
+    ; sockets
     ; "-U"
     ; user
     ; "-d"
@@ -198,8 +199,8 @@ let start_database ~programs ~sql directory =
     ; "-f"
     ; sql
     ];
-  Os.Db.init ~unix_domain_socket_dir:directory ~user ~database:"postgres" ();
-  Ocsipersist_settings.set_unix_domain_socket_dir directory;
+  Os.Db.init ~unix_domain_socket_dir:sockets ~user ~database:"postgres" ();
+  Ocsipersist_settings.set_unix_domain_socket_dir sockets;
   Ocsipersist_settings.set_user user;
   Ocsipersist_settings.set_database "postgres";
   Ocsipersist.init ()
@@ -242,13 +243,20 @@ let run_with_postgresql programs test =
   let sql =
     Filename.concat (Sys.getcwd ()) "../template.distillery/ocsigen_start.sql"
   in
-  let directory = Filename.temp_dir "os-test" "" in
-  at_exit (fun () -> remove directory);
-  start_database ~programs ~sql directory;
+  let temp_dir ?temp_dir () =
+    let directory = Filename.temp_dir ?temp_dir "os-test" "" in
+    at_exit (fun () -> remove directory);
+    directory
+  in
+  let directory = temp_dir () in
+  (* The path of a socket has about 100 characters at most, and the temporary
+     directory of dune can be longer. *)
+  let sockets = temp_dir ~temp_dir:"/tmp" () in
+  start_database ~programs ~sql ~sockets directory;
   Os.Email.set_send (fun ?url:_ ~from_addr:_ ~to_addrs:_ ~subject:_ _ ->
       Lwt.return_unit
   );
-  let socket = Filename.concat directory "server" in
+  let socket = Filename.concat sockets "server" in
   let hosts = Hashtbl.create 1 in
   Hashtbl.replace hosts host (`Unix_domain_socket socket);
   ctx :=
