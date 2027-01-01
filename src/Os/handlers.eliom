@@ -425,7 +425,8 @@ let%server send_validation_link email userid =
   let service =
     Option.value (Services.settings_service ()) ~default:Services.main_service
   in
-  send_action_link ~autoconnect:true
+  send_action_link
+    ~expiry:CalendarLib.Calendar.(add (now ()) (Period.hour 24))
     "Welcome!\r\nTo confirm your e-mail address, please click on this link: "
     service email userid
 

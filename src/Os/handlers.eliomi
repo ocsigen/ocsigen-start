@@ -39,7 +39,8 @@ val sign_up_handler : unit -> string -> unit Lwt.t
 val add_email_handler :
   unit -> string * string option -> (unit, User.add_email_error) result Lwt.t
 (** [add_email_handler () (email, current_password)] adds a new e-mail address
-    for the current user and sends an activation link.
+    for the current user and sends an activation link, valid for 24 hours. This
+    link does not connect the user.
     [current_password] can be [None] if {!Current_user.needs_current_password}
     is [false].
     If no user is connected, it fails with {!Session.Not_connected}.

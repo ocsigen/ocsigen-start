@@ -203,6 +203,15 @@ It cannot show everything:
   {!Os.User.add_actionlinkkey}, give them the action [`PasswordReset]. With the
   default one, the users still need their current password.
 
+The link sent to an added email no longer connects the user. Those that version 9
+has sent still do, and have no expiry. To remove them, with the links of this kind
+that your application has created:
+
+{@sql[
+DELETE FROM ocsigen_start.activation
+ WHERE action = 'activation' AND autoconnect AND expiry IS NULL;
+]}
+
 See [PROJECT_NAME.eliom], [PROJECT_NAME_settings.eliom] and
 [PROJECT_NAME_handlers.eliom] in a new project. The settings page also has a
 button for users who are connected but do not remember their password: take its

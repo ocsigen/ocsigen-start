@@ -22,6 +22,8 @@
    Os.User.password_error, current_password_error and add_email_error.
 ** Template: the settings page asks for the current password, and says whether the
    password is changed. It has a button for the users who do not remember it.
+* Os.Handlers.add_email_handler: the link that validates the email no longer
+  connects the user, and is valid for 24 hours.
 * When the password changes, the other sessions of the user are closed.
 * Os.Handlers.action_link_handler: when a link connects the user, the key no
   longer stays in the URL of the page. Because of it, the forms of this page were

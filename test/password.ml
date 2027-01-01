@@ -339,6 +339,49 @@ let add_email () =
     [email; "third@example.org"]
     userid
 
+(* The link only validates the email, for 24 hours. *)
+let add_email_link () =
+  let link = ref "" in
+  Os.Email.set_send (fun ?(url = "") ~from_addr:_ ~to_addrs:_ ~subject:_ _ ->
+      link := url;
+      Lwt.return_unit
+  );
+  let* userid, _ = new_user ~password:"old" "emails3" in
+  let* owner = new_session userid in
+  let add email =
+    let* _ =
+      request owner (fun _ ->
+          Os.Handlers.add_email_handler () (email, Some "old")
+      )
+    in
+    Uri.get_query_param (Uri.of_string !link) "__na_eliom_actionkey"
+    |> Option.value ~default:"" |> Lwt.return
+  in
+  let email = "fourth@example.org" in
+  let* act_key = add email in
+  let browser = new_browser () in
+  let is_validated () =
+    request browser (fun _ -> Os.User.is_email_validated ~userid ~email)
+  in
+  let* validated = is_validated () in
+  check "email not validated yet" false validated;
+  let* () =
+    request browser (fun myid_o ->
+        Lwt.map ignore (Os.Handlers.action_link_handler myid_o act_key ())
+    )
+  in
+  let* () = check_connected "not connected by the link" None browser in
+  let* validated = is_validated () in
+  check "email validated by the link" true validated;
+  let* act_key = add "fifth@example.org" in
+  let* {Os.Types.Action_link_key.expiry; _} =
+    request browser (fun _ -> Os.User.get_actionlinkkey_info act_key)
+  in
+  let in_hours n = CalendarLib.Calendar.(add (now ()) (Period.hour n)) in
+  check "link valid for a day" (Some true)
+    (Option.map (fun e -> e > in_hours 23 && e <= in_hours 24) expiry);
+  Lwt.return_unit
+
 let not_connected () =
   Lwt.catch
     (fun () ->
@@ -363,6 +406,7 @@ let () =
         ; same_browser
         ; personal_data
         ; add_email
+        ; add_email_link
         ; not_connected
         ]
   )
