@@ -76,6 +76,8 @@ jobs:
 
       - run: opam install .
 
+      - run: opam exec -- dune runtest
+
       - run: mkdir -p template
 
       - run: opam exec -- eliom-distillery -name template -template os
