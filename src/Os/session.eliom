@@ -134,6 +134,91 @@ let set_warn_connection_change, warn_connection_changed =
   let r = ref (fun _ -> ()) in
   (fun f -> r := f), fun state -> !r state; Lwt.return_unit
 
+(* For each kind of state, the group of the sessions of a user. The persistent
+   one is the first one to close: otherwise, a request received meanwhile would
+   find the persistent session, and open the volatile one again. *)
+let session_groups userid =
+  let group_name = Int64.to_string userid in
+  [ Eliom.State.Ext.persistent_data_group_state
+      ~scope:Eliom.Common.default_group_scope group_name
+  ; Eliom.State.Ext.volatile_data_group_state
+      ~scope:Eliom.Common.default_group_scope group_name
+  ; Eliom.State.Ext.service_group_state ~scope:Eliom.Common.default_group_scope
+      group_name
+  ]
+
+type any_session =
+  ([`Session], [`Data | `Pers | `Service]) Eliom.State.Ext.state
+
+(* The states of user_indep_session_scope of the browsers where the user is
+   connected *)
+let get_user_indep_states ?sitedata ?(keep : any_session list = []) userid =
+  List.fold_left
+    (fun acc state ->
+      if List.mem (state :> any_session) keep
+      then acc
+      else
+        Lwt.bind
+          (Eliom.Reference.Ext.get state
+             ( current_user_indep_session_state
+               :> ( [< `Session_group | `Session | `Client_process]
+                  , [< `Data | `Pers]
+                  )
+                  Eliom.State.Ext.state
+                  option
+                  Eliom.Reference.eref
+             )
+          )
+          (function
+            | None -> acc
+            | Some s ->
+                let* acc = acc in
+                Lwt.return (s :: acc)
+            )
+    )
+    Lwt.return_nil
+    (Eliom.State.Ext.fold_volatile_sub_states ?sitedata
+       ~state:
+         (Eliom.State.Ext.volatile_data_group_state
+            ~scope:Eliom.Common.default_group_scope (Int64.to_string userid)
+         )
+       (fun acc s -> s :: acc)
+       []
+    )
+
+let close_sessions ?sitedata ?(keep : any_session list = []) userid =
+  Lwt_list.iter_s
+    (fun state ->
+      Eliom.State.Ext.iter_sub_states ?sitedata ~state @@ fun state ->
+      if List.mem state keep
+      then Lwt.return_unit
+      else Eliom.State.Ext.discard_state ?sitedata ~state ()
+    )
+    (session_groups userid)
+
+let close_user_indep_states ?sitedata ~user_indep ui_states =
+  let*
+      (* Warn every client process that the session is closed: *)
+      () =
+    Lwt_list.iter_s
+      (fun state ->
+        Eliom.State.Ext.iter_sub_states ?sitedata ~state warn_connection_changed
+      )
+      ui_states
+  in
+  (* Closing user_indep states, if requested: *)
+  if user_indep
+  then
+    Lwt_list.iter_s
+      (fun state -> Eliom.State.Ext.discard_state ?sitedata ~state ())
+      ui_states
+  else Lwt.return_unit
+
+let userid_of_group () =
+  Option.bind
+    (Eliom.State.get_volatile_data_session_group ())
+    Int64.of_string_opt
+
 let disconnect_all
     ?sitedata
     ?userid
@@ -145,78 +230,20 @@ let disconnect_all
   let* () =
     if close_my_sessions then pre_close_session_action () else Lwt.return_unit
   in
-  let userid =
-    match userid with
-    | None -> (
-        let uid = Eliom.State.get_volatile_data_session_group () in
-        try Option.map Int64.of_string uid with Failure _ -> None
-      )
-    | Some userid -> Some userid
-  in
+  let userid = if close_my_sessions then userid_of_group () else userid in
   match userid with
   | None -> Lwt.return_unit
   | Some userid ->
       (* We close the group only to forget the user, as it may contain user
          data. Otherwise, we close all sessions from group instead. *)
-      let group_name = Int64.to_string userid in
-      (* The persistent sessions first: otherwise, a request received meanwhile
-         would find one, and open the volatile session again. *)
-      let states =
-        [ Eliom.State.Ext.persistent_data_group_state
-            ~scope:Eliom.Common.default_group_scope group_name
-        ; Eliom.State.Ext.volatile_data_group_state
-            ~scope:Eliom.Common.default_group_scope group_name
-        ; Eliom.State.Ext.service_group_state
-            ~scope:Eliom.Common.default_group_scope group_name
-        ]
-      in
-      let* ui_states =
-        List.fold_left
-          (fun acc state ->
-            Lwt.bind
-              (Eliom.Reference.Ext.get state
-                 ( current_user_indep_session_state
-                   :> ( [< `Session_group | `Session | `Client_process]
-                      , [< `Data | `Pers]
-                      )
-                      Eliom.State.Ext.state
-                      option
-                      Eliom.Reference.eref
-                 )
-              )
-              (function
-                | None -> acc
-                | Some s ->
-                    let* acc = acc in
-                    Lwt.return (s :: acc)
-                )
-          )
-          Lwt.return_nil
-          (Eliom.State.Ext.fold_volatile_sub_states ?sitedata
-             ~state:
-               (Eliom.State.Ext.volatile_data_group_state
-                  ~scope:Eliom.Common.default_group_scope group_name
-               )
-             (fun acc s -> s :: acc)
-             []
-          )
-      in
-      let*
-          (* Closing all sessions: *)
-          () =
-        Lwt_list.iter_s
-          (fun state ->
-            Eliom.State.Ext.iter_sub_states ?sitedata ~state @@ fun state ->
-            Eliom.State.Ext.discard_state ?sitedata ~state ()
-          )
-          states
-      in
+      let* ui_states = get_user_indep_states ?sitedata userid in
+      let* () = close_sessions ?sitedata userid in
       let* () =
         if forget
         then
           Lwt_list.iter_s
             (fun state -> Eliom.State.Ext.discard_state ?sitedata ~state ())
-            states
+            (session_groups userid)
         else Lwt.return_unit
       in
       let* () =
@@ -224,30 +251,34 @@ let disconnect_all
         then post_close_session_action ()
         else Lwt.return_unit
       in
-      let*
-          (* Warn every client process that the session is closed: *)
-          () =
-        Lwt_list.iter_s
-          (fun state ->
-            Eliom.State.Ext.iter_sub_states ?sitedata ~state
-              warn_connection_changed
-          )
-          ui_states
-      in
-      let*
-          (* Closing user_indep states, if requested: *)
-          () =
-        if user_indep
-        then
-          Lwt_list.iter_s
-            (fun state -> Eliom.State.Ext.discard_state ?sitedata ~state ())
-            ui_states
-        else Lwt.return_unit
-      in
+      let* () = close_user_indep_states ?sitedata ~user_indep ui_states in
       let () =
         if with_restart then ignore [%client (Handlers.restart () : unit)]
       in
       Lwt.return_unit
+
+let disconnect_others ?(user_indep = true) () =
+  match userid_of_group () with
+  | None -> Lwt.return_unit
+  | Some userid ->
+      let volatile = Eliom.State.Ext.current_volatile_data_state () in
+      let service = Eliom.State.Ext.current_service_state () in
+      let* persistent = Eliom.State.Ext.current_persistent_data_state () in
+      let keep =
+        [ (volatile :> any_session)
+        ; (service :> any_session)
+        ; (persistent :> any_session)
+        ]
+      in
+      let* ui_states = get_user_indep_states ~keep userid in
+      (* An older session of this browser has the same user_indep state *)
+      let my_ui_state =
+        Eliom.State.Ext.current_volatile_data_state
+          ~scope:user_indep_session_scope ()
+      in
+      let ui_states = List.filter (fun s -> s <> my_ui_state) ui_states in
+      let* () = close_sessions ~keep userid in
+      close_user_indep_states ~user_indep ui_states
 
 let check_allow_deny userid allow deny =
   let* b =

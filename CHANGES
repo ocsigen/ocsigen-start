@@ -1,4 +1,6 @@
 ===== dev =====
+* New function Os.Session.disconnect_others: closes the other sessions of the
+  current user.
 * Os.Session.disconnect_all: a browser that sent a request at the same time could
   stay connected.
 * Os.Connect_phone: the codes sent by SMS have 6 digits instead of 4. A code
