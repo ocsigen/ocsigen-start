@@ -62,4 +62,7 @@ log_in_to_see_page	{{{capitalize?L||l}}}og in to see this page.	{{{capitalize?C|
 change_profile_picture	Change profile picture	Changer votre photo de profil.
 change_language	Change language	Changer la langue
 disconnect_all	Logout on all my devices	Me déconnecter sur tous mes appareils
+delete_account	Delete my account	Supprimer mon compte
+delete_account_question	Delete your account and all your data? This cannot be undone.	Supprimer votre compte et toutes vos données ? C'est définitif.
+cancel	Cancel	Annuler
 page_not_found	Page not found	Page introuvable

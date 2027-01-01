@@ -22,7 +22,8 @@ BEGIN;
 --
 -- CREATE TABLE IF NOT EXISTS %%%PROJECT_NAME%%%.items (
 --        itemid bigserial primary key,
---        userid bigint NOT NULL references ocsigen_start.users(userid),
+--        userid bigint NOT NULL references ocsigen_start.users(userid)
+--          ON DELETE CASCADE, -- or Os.User.delete fails
 --        name text NOT NULL
 -- );
 

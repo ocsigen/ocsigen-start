@@ -172,6 +172,11 @@ let update_avatar ~userid ~avatar =
   let* () = Db.User.update_avatar ~userid ~avatar in
   MCache.reset userid; Lwt.return_unit
 
+let delete ?before userid =
+  let* found = Db.User.delete ?before userid in
+  MCache.reset userid;
+  if found then Lwt.return_unit else Lwt.fail No_such_user
+
 let get_language userid = Db.User.get_language userid
 
 let get_users ?pattern () =

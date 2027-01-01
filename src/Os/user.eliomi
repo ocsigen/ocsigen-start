@@ -238,6 +238,33 @@ val update_language : userid:Types.User.id -> language:string -> unit Lwt.t
     [userid].
  *)
 
+val delete :
+     ?before:(Db.PGOCaml.pa_pg_data Db.PGOCaml.t -> unit Lwt.t)
+  -> Types.User.id
+  -> unit Lwt.t
+(** [delete userid] deletes the user, with their emails, phone numbers,
+    activation links and memberships. What happens to the rows of the
+    application that reference [ocsigen_start.users] depends on its tables:
+    they are deleted if the foreign key says [ON DELETE CASCADE]. By default,
+    they prevent the deletion, which fails with [Db.PGOCaml.PostgreSQL_Error]
+    and deletes nothing. It is the same if the database has the tables of an
+    older version of [ocsigen_start.sql]. If there is no such user, it fails
+    with {!No_such_user}.
+
+    [before] is executed just before, in the same transaction, for example to
+    archive what the law requires to keep. It must write with the connection
+    that it receives: on another one, a change that concerns the user would
+    wait for the end of the transaction, for ever. By default, it does nothing.
+    If it fails, nothing is deleted.
+
+    Afterwards, close the sessions of the user and discard their data, which are
+    not in these tables: [Session.disconnect_all ~forget:true ()] if they
+    delete their own account, or
+    [Session.disconnect_all ~userid ~forget:true ~with_restart:false ()] if
+    somebody else does. Do it only then, for the user to stay connected if the
+    deletion fails. The image of the avatar is not deleted.
+*)
+
 val is_registered : string -> bool Lwt.t
 (** [is_registered email] returns [true] if a user exists with email [email].
     Else, it returns [false].
