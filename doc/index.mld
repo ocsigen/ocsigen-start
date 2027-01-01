@@ -104,6 +104,12 @@ at hand. For that, add new tables to [PROJECT_NAME.sql], keeping it
 replayable. The tables of Ocsigen Start should remain in place for it to
 work correctly.
 
+When a table references [ocsigen_start.users], choose what happens when
+{!Os.User.delete} deletes a user. With [ON DELETE CASCADE], the rows of the
+user are deleted too. By default, they prevent the deletion: use the argument
+[?before] to archive or anonymise them first. This function needs the
+[ocsigen_start.sql] of the same version of Ocsigen Start.
+
 {2 Internationalization (i18n)}
 
 The template is available in multiple languages (English and French) using

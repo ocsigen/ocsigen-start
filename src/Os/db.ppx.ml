@@ -409,6 +409,24 @@ module User = struct
           "DELETE FROM ocsigen_start.emails\n\
           \           WHERE userid = $userid AND email = $email"]
 
+  let delete ?(before = fun _ -> Lwt.return_unit) userid =
+    full_transaction_block @@ fun dbh ->
+    (* After this lock, nobody can add rows that reference the user. *)
+    let* users =
+      [%pgsql
+        dbh
+          "SELECT userid FROM ocsigen_start.users\n\
+          \           WHERE userid = $userid FOR UPDATE"]
+    in
+    match users with
+    | [] -> Lwt.return_false
+    | _ :: _ ->
+        let* () = before dbh in
+        let* () =
+          [%pgsql dbh "DELETE FROM ocsigen_start.users WHERE userid = $userid"]
+        in
+        Lwt.return_true
+
   let get_language userid =
     one without_transaction
       ~success:(fun language -> Lwt.return language)

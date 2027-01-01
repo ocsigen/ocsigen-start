@@ -1,4 +1,9 @@
 ===== dev =====
+* New function Os.User.delete. It needs the new ocsigen_start.sql (see the
+  manual): the foreign keys to ocsigen_start.users now delete the emails,
+  phone numbers, activation links and memberships of the user, and the
+  triggers that keep the last email or phone number let those of a deleted
+  user go.
 * Os.Session.disconnect_all: new argument ?forget, to also discard the data of
   the group of the user.
 * Os.Page: in connected_page and Opt.connected_page, the fallback is no

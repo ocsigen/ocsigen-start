@@ -150,13 +150,15 @@ CREATE TABLE IF NOT EXISTS ocsigen_start.users (
 
 CREATE TABLE IF NOT EXISTS ocsigen_start.emails (
        email citext primary key,
-       userid bigint NOT NULL references ocsigen_start.users(userid),
+       userid bigint NOT NULL references ocsigen_start.users(userid)
+         ON DELETE CASCADE,
        validated boolean NOT NULL DEFAULT(false)
 );
 
 CREATE TABLE IF NOT EXISTS ocsigen_start.activation (
        activationkey text primary key,
-       userid bigint NOT NULL references ocsigen_start.users(userid),
+       userid bigint NOT NULL references ocsigen_start.users(userid)
+         ON DELETE CASCADE,
        email citext NOT NULL,
        autoconnect boolean NOT NULL,
        validity bigint NOT NULL default 1,
@@ -173,7 +175,8 @@ CREATE TABLE IF NOT EXISTS ocsigen_start.groups (
 );
 
 CREATE TABLE IF NOT EXISTS ocsigen_start.user_groups (
-       userid bigint NOT NULL references ocsigen_start.users(userid),
+       userid bigint NOT NULL references ocsigen_start.users(userid)
+         ON DELETE CASCADE,
        groupid bigint NOT NULL references ocsigen_start.groups(groupid)
 );
 
@@ -184,15 +187,19 @@ CREATE TABLE IF NOT EXISTS ocsigen_start.preregister (
 CREATE TABLE IF NOT EXISTS ocsigen_start.phones (
        number citext primary key,
        userid bigint NOT NULL references ocsigen_start.users(userid)
+         ON DELETE CASCADE
 );
 
 -- Trigger functions. An email or a phone number can be deleted only if
--- the user keeps another way to connect; a new email becomes the main
--- email of a user who had none.
+-- the user keeps another way to connect, or is deleted too; a new email
+-- becomes the main email of a user who had none.
 CREATE OR REPLACE FUNCTION ocsigen_start.can_delete_email ()
   RETURNS TRIGGER AS $$
   BEGIN
-    IF (EXISTS (SELECT 1
+    IF (NOT EXISTS (SELECT 1
+                    FROM ocsigen_start.users
+                    WHERE userid = old.userid) OR
+        EXISTS (SELECT 1
                 FROM ocsigen_start.emails, ocsigen_start.users
                 WHERE emails.userid = old.userid
                   AND users.userid = old.userid
@@ -210,7 +217,10 @@ CREATE OR REPLACE FUNCTION ocsigen_start.can_delete_email ()
 CREATE OR REPLACE FUNCTION ocsigen_start.can_delete_phone ()
   RETURNS TRIGGER AS $$
   BEGIN
-    IF (EXISTS (SELECT 1
+    IF (NOT EXISTS (SELECT 1
+                    FROM ocsigen_start.users
+                    WHERE userid = old.userid) OR
+        EXISTS (SELECT 1
                 FROM ocsigen_start.phones
                 WHERE userid = old.userid AND number <> old.number) OR
         EXISTS (SELECT 1
@@ -412,6 +422,37 @@ DO $$
     EXCEPTION WHEN unique_violation THEN
       RAISE EXCEPTION 'Cannot merge the groups that share a name: %. Merge the groups by hand first.', SQLERRM;
     END;
+  END;
+$$;
+
+-- 2027: a user can be deleted. The foreign keys to users now delete the
+-- rows of the user, except those that the application has changed.
+DO $$
+  DECLARE
+    fk record;
+  BEGIN
+    FOR fk IN
+      SELECT c.conrelid::regclass AS tbl, c.conname AS name
+        FROM pg_constraint AS c
+        JOIN pg_attribute AS a
+          ON a.attrelid = c.conrelid AND c.conkey = ARRAY[a.attnum]
+       WHERE c.contype = 'f'
+         AND c.conrelid IN ('ocsigen_start.emails'::regclass,
+                            'ocsigen_start.activation'::regclass,
+                            'ocsigen_start.user_groups'::regclass,
+                            'ocsigen_start.phones'::regclass)
+         AND c.confrelid = 'ocsigen_start.users'::regclass
+         AND a.attname = 'userid'
+         AND c.confdeltype = 'a'
+         AND c.confupdtype = 'a'
+         AND NOT c.condeferrable
+    LOOP
+      EXECUTE format(
+        'ALTER TABLE %s DROP CONSTRAINT %I,
+           ADD CONSTRAINT %I FOREIGN KEY (userid)
+             REFERENCES ocsigen_start.users(userid) ON DELETE CASCADE',
+        fk.tbl, fk.name, fk.name);
+    END LOOP;
   END;
 $$;
 

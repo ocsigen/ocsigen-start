@@ -235,6 +235,13 @@ module User : sig
       If [email] is the main email, it fails with {!Main_email_removal_attempt}.
    *)
 
+  val delete :
+       ?before:(PGOCaml.pa_pg_data PGOCaml.t -> unit Lwt.t)
+    -> Types.User.id
+    -> bool Lwt.t
+  (** See {!Os.User.delete}. Returns [false] if there is no such user.
+   *)
+
   val get_language : Types.User.id -> string option Lwt.t
   (** [get_language userid] returns the language of the user with ID [userid] *)
 
