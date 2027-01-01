@@ -16,6 +16,7 @@
   cropping is exact, instead of rounded to one percent, and the image is not
   stretched any more to have the ratio. crop_image checks its arguments, and no
   longer raises Error_while_resizing.
+* Os.Uploader: the images keep their colour profile.
 * Os.Page: in connected_page and Opt.connected_page, the fallback is no
   longer called again when it raises. If it raised Permission_denied, it
   was called again with Permission_denied (on the server). In

@@ -72,8 +72,9 @@ let%server remove file =
       | e -> Lwt.reraise e
       )
 
-(* Turns the picture as the camera says, then makes a JPEG file. ImageMagick may
-   write a file even if it fails: [dst] only changes at the end. *)
+(* Turns the picture as the camera says, then makes a JPEG file. Of what was
+   written in the picture, only the colour profile stays. ImageMagick may write a
+   file even if it fails: [dst] only changes at the end. *)
 let%server convert ?(settings = [||]) ~error ~src ~dst operations =
   let* source = source src in
   let temporary = dst ^ ".tmp" in
@@ -85,7 +86,10 @@ let%server convert ?(settings = [||]) ~error ~src ~dst operations =
           ; settings
           ; [|source; "-auto-orient"; "+repage"|]
           ; operations
-          ; [| "-strip"
+          ; [| "+profile"
+             ; "!icc,*"
+             ; "+set"
+             ; "comment"
              ; "-interlace"
              ; "Plane"
              ; "-quality"
