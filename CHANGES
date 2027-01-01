@@ -20,6 +20,8 @@
 * Os.Uploader: new function shrink_image, and new argument ?max_size of
   crop_image and record_image, to reduce a picture that is too large without
   distortion.
+* Os.User_view.upload_pic_link displays a message when the upload fails. Its
+  popup stays open.
 * Os.Page: in connected_page and Opt.connected_page, the fallback is no
   longer called again when it raises. If it raised Permission_denied, it
   was called again with Permission_denied (on the server). In
