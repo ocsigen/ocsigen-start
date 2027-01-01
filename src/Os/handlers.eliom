@@ -313,7 +313,8 @@ let%rpc action_link_handler_common myid_o (akey : string) :
         then Db.User.set_email_validated userid email
         else Lwt.return_unit
       in
-      if autoconnect && myid_o <> Some userid
+      (* A recovery always opens a new session *)
+      if autoconnect && (action = `PasswordReset || myid_o <> Some userid)
       then
         let* () = Session.connect userid in
         Lwt.return `Restart_if_app
@@ -341,26 +342,28 @@ let%rpc action_link_handler_common myid_o (akey : string) :
       | exc -> Lwt.reraise exc
       )
 
-let%client restart_if_client_side () =
+let%shared reload_without_action_link () =
+  Eliom.Registration.(
+    appl_self_redirect Redirection.send (Redirection Eliom.Service.reload_action)
+  )
+
+let%client restart_if_app () =
   restart
     ~url:(make_uri ~absolute:true ~service:Eliom.Service.reload_action ())
-    ()
+    ();
+  Eliom.Registration.(appl_self_redirect Action.send) ()
 
-let%server restart_if_client_side () = ()
+(* The page must not keep the action key in its URL: the forms of the page would
+   be sent twice, as their answer would be a redirection to this URL. *)
+let%server restart_if_app = reload_without_action_link
 
 let%shared action_link_handler _myid_o akey () =
   let* a = action_link_handler_common akey in
   match a with
-  | `Reload ->
-      Eliom.Registration.(
-        appl_self_redirect Redirection.send
-          (Redirection Eliom.Service.reload_action)
-      )
+  | `Reload -> reload_without_action_link ()
   | `No_such_resource -> Lwt.fail No_such_resource
   | `Invalid_action_key action_link -> Lwt.fail (Invalid_action_key action_link)
-  | `Restart_if_app ->
-      restart_if_client_side ();
-      Eliom.Registration.(appl_self_redirect Action.send) ()
+  | `Restart_if_app -> restart_if_app ()
   | `Custom_action_link (action_link, phantom_user) ->
       Lwt.fail (Custom_action_link (action_link, phantom_user))
   | `Account_already_activated_unconnected action_link ->

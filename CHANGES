@@ -1,4 +1,9 @@
 ===== dev =====
+* Os.Handlers.action_link_handler: when a link connects the user, the key no
+  longer stays in the URL of the page. Because of it, the forms of this page were
+  sent twice. On the web, the answer is now a redirection: a message that
+  Os.Session.on_open_session displays is lost in this case. A link that recovers
+  an account now opens a new session, even if the user is already connected.
 * New function Os.User.verify_password_userid, for all accounts, even without an
   email.
 * New function Os.Session.disconnect_others: closes the other sessions of the
